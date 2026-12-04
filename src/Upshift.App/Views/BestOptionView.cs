@@ -81,7 +81,7 @@ public sealed class BestOptionView : CardPart
         if (!result.OptiScalerCanHook && !card.IsInstalledByUs && card.CanInstall)
         {
             // Only for those who insist: OptiScaler has nothing to take over here.
-            var anyway = new HyperlinkButton { Content = "Install OptiScaler anyway…", Padding = new Thickness(0), FontSize = 12 };
+            var anyway = new HyperlinkButton { Content = L.T("Install OptiScaler anyway…"), Padding = new Thickness(0), FontSize = 12 };
             ToolTipService.SetToolTip(anyway, $"Not suggested: {result.WhyNotOptiScaler}.");
             anyway.Click += async (_, _) => { if (Install is not null) await Install(true); };
             body.Children.Add(anyway);
@@ -94,7 +94,7 @@ public sealed class BestOptionView : CardPart
             Background = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["CardSurfaceBrush"],
             BorderBrush = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["HairlineBrush"], BorderThickness = new Thickness(1), Child = body
         };
-        AutomationProperties.SetName(this, "Best option for this game");
+        AutomationProperties.SetName(this, L.T("Best option for this game"));
     }
 
     /// <summary>
@@ -107,14 +107,14 @@ public sealed class BestOptionView : CardPart
         if (!AppServices.AmdnrActive || !card.IsInstalledByUs || settings.AmdnrNoteGames.Contains(card.Info.Id)) return null;
         var bar = new InfoBar
         {
-            IsOpen = true, IsClosable = false, Severity = InfoBarSeverity.Informational, Title = "This game has OptiScaler from Upshift",
-            Message = "On your Radeon, AMDNR is now the suggested route. OptiScaler stays exactly as it is unless you remove it."
+            IsOpen = true, IsClosable = false, Severity = InfoBarSeverity.Informational, Title = L.T("This game has OptiScaler from Upshift"),
+            Message = L.T("On your Radeon, AMDNR is now the suggested route. OptiScaler stays exactly as it is unless you remove it.")
         };
-        AutomationProperties.SetName(bar, "OptiScaler or AMDNR");
-        var keep = new Button { Content = "Keep" };
-        var remove = new Button { Content = "Remove OptiScaler and use AMDNR" };
-        AutomationProperties.SetName(keep, "Keep OptiScaler in this game");
-        AutomationProperties.SetName(remove, "Remove OptiScaler and use AMDNR");
+        AutomationProperties.SetName(bar, L.T("OptiScaler or AMDNR"));
+        var keep = new Button { Content = L.T("Keep") };
+        var remove = new Button { Content = L.T("Remove OptiScaler and use AMDNR") };
+        AutomationProperties.SetName(keep, L.T("Keep OptiScaler in this game"));
+        AutomationProperties.SetName(remove, L.T("Remove OptiScaler and use AMDNR"));
         void Answered()
         {
             if (!settings.AmdnrNoteGames.Contains(card.Info.Id)) settings.AmdnrNoteGames.Add(card.Info.Id);
@@ -142,7 +142,7 @@ public sealed class BestOptionView : CardPart
         {
             IsOpen = true, IsClosable = false, Severity = InfoBarSeverity.Informational, Title = $"Set up by {names}",
             Message = $"Found {string.Join(", ", setups.SelectMany(s => s.Found))}. Change or remove it with {names}. " +
-                      "Upshift doesn't install or update OptiScaler here until it's removed; Measure still works."
+                      L.T("Upshift doesn't install or update OptiScaler here until it's removed; Measure still works.")
         };
         AutomationProperties.SetName(bar, $"Set up by {names}");
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
@@ -195,7 +195,7 @@ public sealed class BestOptionView : CardPart
             buttons.Children.Add(button);
         }
         if (buttons.Children.Count > 0) panel.Children.Add(buttons);
-        AutomationProperties.SetName(panel, (best ? "Best: " : "Also: ") + option.Title);
+        AutomationProperties.SetName(panel, (best ? L.T("Best: ") : L.T("Also: ")) + option.Title);
         return panel;
     }
 
@@ -237,14 +237,14 @@ public sealed class BestOptionView : CardPart
         panel.Children.Add(Text($"Changes {string.Join(", ", unlock.Lines.Select(l => $"{l.Key}={l.Value}"))} in {Helpers.ScreenText.FriendlyPath(path ?? unlock.File)}." +
                                 " The only change Upshift makes outside a game folder: a backup first, and Undo puts the file back exactly.", 12, subtle: true));
         var status = Text("", 12);
-        var button = new Button { Content = record is null ? "Turn it on" : "Undo" };
+        var button = new Button { Content = record is null ? L.T("Turn it on") : L.T("Undo") };
         if (record is null) button.Style = (Style)Application.Current.Resources["AccentButtonStyle"];
-        AutomationProperties.SetName(button, (record is null ? "Turn on " : "Undo ") + unlock.Name);
+        AutomationProperties.SetName(button, (record is null ? L.T("Turn on ") : L.T("Undo ")) + unlock.Name);
         button.Click += async (_, _) =>
         {
             if (record is null && ShowDialog is not null && await ShowDialog(new ContentDialog
                 {
-                    XamlRoot = XamlRoot, Title = $"Turn on {unlock.Name}?", PrimaryButtonText = "Turn it on", CloseButtonText = "Cancel",
+                    XamlRoot = XamlRoot, Title = $"Turn on {unlock.Name}?", PrimaryButtonText = L.T("Turn it on"), CloseButtonText = L.T("Cancel"),
                     Content = new TextBlock
                     {
                         TextWrapping = TextWrapping.Wrap,

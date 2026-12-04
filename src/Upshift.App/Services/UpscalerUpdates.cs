@@ -67,7 +67,7 @@ public static class UpscalerUpdates
             if (game.HasAntiCheat) return Fail("Games with anti-cheat are never changed.");
             // Checked against the files on disk right now: copies already at the new version are simply left alone.
             var items = Items(game).Where(i => i.CanUpdate && (paths is null || paths.Contains(i.RelativePath, StringComparer.OrdinalIgnoreCase))).ToList();
-            if (items.Count == 0) return new InstallResult { Success = true, Message = "Already up to date." };
+            if (items.Count == 0) return new InstallResult { Success = true, Message = L.T("Already up to date.") };
 
             var jobs = new List<UpscalerFileJob>();
             foreach (var item in items)

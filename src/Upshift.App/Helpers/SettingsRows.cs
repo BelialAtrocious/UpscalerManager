@@ -45,6 +45,7 @@ public partial class SettingsCard : Grid
         Children.Add(_texts);
         Grid.SetColumn(_action, 1);
         Children.Add(_action);
+        SizeChanged += (_, _) => ArrangeRow();
     }
 
     private static Brush Res(string key) => (Brush)Application.Current.Resources[key];
@@ -52,14 +53,14 @@ public partial class SettingsCard : Grid
     public string Header
     {
         get => _header.Text;
-        set { _header.Text = value; AutomationProperties.SetName(this, value); }
+        set { _header.Text = L.T(value); AutomationProperties.SetName(this, L.T(value)); }
     }
 
     /// <summary>One line of help.</summary>
     public string Description
     {
         get => _description.Text;
-        set { _description.Text = value; _description.Visibility = string.IsNullOrEmpty(value) ? Visibility.Collapsed : Visibility.Visible; }
+        set { _description.Text = L.T(value); _description.Visibility = string.IsNullOrEmpty(value) ? Visibility.Collapsed : Visibility.Visible; }
     }
 
     /// <summary>Longer help, in the ⓘ's tooltip.</summary>
@@ -69,7 +70,7 @@ public partial class SettingsCard : Grid
         set
         {
             _tip.Visibility = string.IsNullOrEmpty(value) ? Visibility.Collapsed : Visibility.Visible;
-            ToolTipService.SetToolTip(_tip, value);
+            ToolTipService.SetToolTip(_tip, L.T(value));
             AutomationProperties.SetHelpText(this, value);
         }
     }
@@ -91,12 +92,20 @@ public partial class SettingsCard : Grid
         set
         {
             _wide = value;
-            Grid.SetColumn(_action, value ? 0 : 1);
-            Grid.SetRow(_action, value ? 1 : 0);
-            Grid.SetColumnSpan(_action, value ? 2 : 1);
-            _action.HorizontalAlignment = value ? HorizontalAlignment.Stretch : HorizontalAlignment.Right;
-            _action.HorizontalContentAlignment = value ? HorizontalAlignment.Stretch : HorizontalAlignment.Right;
+            ArrangeRow();
         }
+    }
+
+    private void ArrangeRow()
+    {
+        var stacked = _wide || ActualWidth > 0 && ActualWidth < 620;
+        Grid.SetColumn(_action, stacked ? 0 : 1);
+        Grid.SetRow(_action, stacked ? 1 : 0);
+        Grid.SetColumnSpan(_action, stacked ? 2 : 1);
+        Grid.SetColumnSpan(_texts, stacked ? 2 : 1);
+        _action.HorizontalAlignment = stacked ? HorizontalAlignment.Stretch : HorizontalAlignment.Right;
+        _action.HorizontalContentAlignment = stacked ? HorizontalAlignment.Left : HorizontalAlignment.Right;
+        _description.MaxWidth = Math.Max(80, ActualWidth - 48 - (stacked ? 0 : _action.ActualWidth + ColumnSpacing));
     }
 
     /// <summary>Briefly outlines the row (the settings search jumping to it).</summary>

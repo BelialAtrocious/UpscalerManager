@@ -1,3 +1,22 @@
+# Upscaler Manager
+
+基于 [PCVGS-CA/Upshift](https://github.com/PCVGS-CA/Upshift) `v1.8.1` 的独立定制版，当前版本 **1.8.2-local.4**。保留上游 MIT 署名；本项目不是上游官方发行。
+
+## 下载与说明
+
+- [下载本定制版](https://github.com/BelialAtrocious/UpscalerManager/releases/tag/v1.8.2-local.4)：`UpscalerManager-Setup-x64.exe` 安装包、`UpscalerManager-Portable-x64.zip` 便携版，以及完整源码、定制补丁和 SHA-256 校验文件。
+- [中文使用说明](README.zh-CN.md) · [定制与升级维护手册](docs/CUSTOMIZATION-GUIDE.zh-CN.md) · [验证记录](LOCAL-VALIDATION.md)
+- [Cyboman 独立后端与源码依据](docs/CYBOMAN-PROVIDER.zh-CN.md)
+
+本定制版提供独立名称、图标、安装包与数据目录，简体中文，系统主题和窗口状态保存，API／封面修复，以及逐游戏 FSR 4 模型设置。local.4 支持新版 OptiScaler 的独立 `custom/Cyboman/ffx` 后端，关闭后恢复启用前设置。社区模型须由用户自行提供并通过固定哈希验证，不随仓库或安装包分发。
+
+需要 Windows 10 1809／Windows 11 x64。应用自更新与自动发布工作流保持关闭，请手动安装本仓库发行文件；组件更新保留。安装包未签名。已完成文件事务、隔离界面与回归验证，尚未验证真实游戏渲染、画质或性能。请勿用于在线或反作弊游戏。
+
+维护者从 `AGENTS.md` 开始；内部命名空间及 `.upshift` 记录保持上游兼容。许可证见 [LICENSE](LICENSE)。下方保留上游历史说明，其中下载、品牌与发布流程不适用于本定制版。
+
+<details>
+<summary>Upstream README（历史参考）</summary>
+
 # Upshift
 
 Upshift finds the games on your PC, shows which upscalers each one ships with (DLSS, FSR, XeSS, TSR…), suggests
@@ -239,3 +258,5 @@ Upshift is free and open source under the [MIT License](LICENSE). Copyright (c) 
 
 <sub>Upshift is provided as-is, without warranty. Changing game files is at your own risk. Never use it with online
 or anti-cheat games. Made by PCVGS, [pcvgs.com](https://pcvgs.com).</sub>
+
+</details>

@@ -11,7 +11,7 @@ namespace Upshift.Core.Services;
 public static class DataMigration
 {
     public static string NewDataDir =>
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Upshift");
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), AppIdentity.DataDirectoryName);
 
     public static string OldDataDir =>
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "PCVGS", "UpscalerManager");
@@ -20,7 +20,8 @@ public static class DataMigration
     /// Returns the data folder to use. Normally the new one; if a move was needed and failed, the old one for this
     /// session (the move is tried again next time, since the new folder won't exist yet).
     /// </summary>
-    public static string Run() => Run(OldDataDir, NewDataDir);
+    // The independent fork starts fresh. Do not move or delete either upstream data location.
+    public static string Run() => NewDataDir;
 
     public static string Run(string oldDir, string newDir)
     {

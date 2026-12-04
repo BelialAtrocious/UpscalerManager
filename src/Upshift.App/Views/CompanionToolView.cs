@@ -18,8 +18,8 @@ public sealed class CompanionToolView : UserControl
     public CompanionToolView()
     {
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(this, "SCSKiller");
-        var text = new TextBlock { Text = "Shader stutter on first play? Use SCSKiller (free, open source).", TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center };
-        _button.Click += async (_, _) =>
+        var text = new TextBlock { Text = L.T("Shader stutter on first play? Use SCSKiller (free, open source)."), TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center };
+        _button.Click += (_, _) =>
         {
             if (ScsKiller.Find() is null)
             {
@@ -56,9 +56,9 @@ public sealed class CompanionToolView : UserControl
     private void Refresh()
     {
         var found = ScsKiller.Find() is not null;
-        _button.Content = found ? "Open SCSKiller" : "Get SCSKiller";
+        _button.Content = found ? L.T("Open SCSKiller") : L.T("Get SCSKiller");
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(_button, (string)_button.Content);
-        ToolTipService.SetToolTip(_button, found ? "Starts SCSKiller" : "Opens SCSKiller in the Upscaler Store");
+        ToolTipService.SetToolTip(_button, found ? L.T("Starts SCSKiller") : L.T("Opens SCSKiller in the Upscaler Store"));
     }
 
     private static Brush Res(string key) => (Brush)Application.Current.Resources[key];

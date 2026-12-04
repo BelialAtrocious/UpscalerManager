@@ -41,10 +41,12 @@ public partial class App : Application
         {
             // Data from before the rename (%LocalAppData%\PCVGS\UpscalerManager) moves to %LocalAppData%\Upshift once.
             // This must run before AppServices is touched, since its services are created from the data folder.
-            DataFolder.Path = Core.Services.DataMigration.Run();
 #if DEBUG
             // Tests of changes to many games run against a throwaway data folder (and its own list of games).
-            if (Environment.GetEnvironmentVariable("UPSHIFT_TEST_DATA") is { Length: > 0 } testData) DataFolder.Path = testData;
+            DataFolder.Path = Environment.GetEnvironmentVariable("UPSHIFT_TEST_DATA") is { Length: > 0 } testData
+                ? testData : Core.Services.DataMigration.Run();
+#else
+            DataFolder.Path = Core.Services.DataMigration.Run();
 #endif
 
             // Upshift.exe --crash-test: fails on purpose here, to check that a start-up crash reaches crash.log.
@@ -53,6 +55,7 @@ public partial class App : Application
 
             // Whether the last session closed properly (HelixSR's safety net uses it); this one's marker goes when its window closes.
             Services.RunMarker.Start();
+            Core.Localization.L.Configure(AppServices.Settings.Current.Language);
             MainAppWindow = new MainWindow();
             MainAppWindow.Closed += (_, _) => Services.RunMarker.End();
             MainAppWindow.Activate();

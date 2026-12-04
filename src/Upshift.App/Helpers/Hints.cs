@@ -26,17 +26,17 @@ public static class Hints
     /// <summary>Puts a note into an existing TextBlock by the same rule (for notes that change while shown).</summary>
     public static void Set(TextBlock block, string text)
     {
-        text = text.Trim();
+        text = L.T(text.Trim());
         if (Words(text) <= MaxWords)
         {
-            block.Text = text;
+            block.Text = L.T(text);
             ToolTipService.SetToolTip(block, null);
             AutomationProperties.SetName(block, "");
             return;
         }
         var first = FirstSentence(text);
-        block.Text = first is not null && first.Length < text.Length && Words(first) <= MaxWords ? $"{first} ⓘ" : "ⓘ Details";
-        ToolTipService.SetToolTip(block, new ToolTip { Content = new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap, MaxWidth = 380 } });
+        block.Text = first is not null && first.Length < text.Length && Words(first) <= MaxWords ? $"{first} ⓘ" : L.T("ⓘ Details");
+        ToolTipService.SetToolTip(block, new ToolTip { Content = new TextBlock { Text = L.T(text), TextWrapping = TextWrapping.Wrap, MaxWidth = 380 } });
         AutomationProperties.SetName(block, text);
     }
 

@@ -35,6 +35,8 @@ public sealed partial class SettingsPage : Page
     public SettingsPage()
     {
         InitializeComponent();
+        LanguageBox.SelectedItem = LanguageBox.Items.OfType<ComboBoxItem>().FirstOrDefault(i => (string)i.Tag == AppServices.Settings.Current.Language) ?? LanguageBox.Items[0];
+        _languageReady = true;
         BuildCategories();
         StartPageBox.SelectedItem = StartPageBox.Items.OfType<ComboBoxItem>().FirstOrDefault(i => (string)i.Tag == AppServices.Settings.Current.StartPage)
                                     ?? StartPageBox.Items[0];
@@ -53,9 +55,14 @@ public sealed partial class SettingsPage : Page
         CatalogUrlBox.Text = AppServices.Settings.Current.CatalogUrl;
         CatalogStatusText.Text = AppServices.CatalogStatus
             ?? (AppServices.UsingRemoteCatalog
-                ? string.IsNullOrWhiteSpace(AppServices.Settings.Current.CatalogUrl) ? "Using Upshift's online catalog." : "Using the catalog from this address."
-                : "Using the built-in catalog (the online one isn't newer or couldn't be reached).");
+                ? string.IsNullOrWhiteSpace(AppServices.Settings.Current.CatalogUrl) ? L.T("Using Upshift's online catalog.") : L.T("Using the catalog from this address.")
+                : L.T("Using the built-in catalog (the online one isn't newer or couldn't be reached)."));
         BuildUserFileRows();
+        UserFileRows.Children.Add(new Helpers.SettingsCard
+        {
+            Header = L.T("Community FSR 4 models"), Wide = true,
+            Action = OptiScalerOptionsView.CommunityFsr4ImportControl()
+        });
         Helpers.Sections.Bind(AdvancedFilesExpander, "settings.notUsedFiles");
         ShowScsKiller();
 
@@ -64,7 +71,6 @@ public sealed partial class SettingsPage : Page
         Helpers.Sections.Bind(OverlayExpander, "settings.overlay");
         Helpers.AutoScroll.Attach(PageScroller);
         BuildMeasureKeys();
-        BuildFsr4ModelDefault();
         BuildAnr();
         BuildDeveloperOptions();
         if (DeveloperPanel.Visibility == Visibility.Visible) RequestedCategory ??= "advanced";
@@ -91,7 +97,7 @@ public sealed partial class SettingsPage : Page
             };
             Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(item, title);
             CategoryList.Items.Add(item);
-            var tab = new SelectorBarItem { Text = title, Tag = id };
+            var tab = new SelectorBarItem { Text = L.T(title), Tag = id };
             CategoryTabs.Items.Add(tab);
         }
     }
@@ -127,13 +133,11 @@ public sealed partial class SettingsPage : Page
     {
         var narrow = e.NewSize.Width < 820;
         CategoryList.Visibility = narrow ? Visibility.Collapsed : Visibility.Visible;
-        CategoryTabs.Visibility = narrow ? Visibility.Visible : Visibility.Collapsed;
+        CategoryTabsScroller.Visibility = narrow ? Visibility.Visible : Visibility.Collapsed;
         NavColumn.Width = narrow ? new GridLength(0) : new GridLength(220);
         Grid.SetColumn(NavHeader, narrow ? 1 : 0);
-        Grid.SetColumn(CategoryTabs, 1);
-        Grid.SetRow(CategoryTabs, narrow ? 0 : 0);
         NavHeader.Orientation = narrow ? Orientation.Horizontal : Orientation.Vertical;
-        CategoryTabs.Margin = narrow ? new Thickness(0, 96, 0, 0) : new Thickness(0);
+        CategoryTabsScroller.Margin = narrow ? new Thickness(0, 64, 0, 0) : new Thickness(0);
     }
 
     // ---------------- search ----------------
@@ -207,6 +211,18 @@ public sealed partial class SettingsPage : Page
     // ---------------- General: page at start-up ----------------
 
     private bool _startPageReady;
+    private bool _languageReady;
+
+    private void Language_Changed(object sender, SelectionChangedEventArgs e)
+    {
+        if (!_languageReady || LanguageBox.SelectedItem is not ComboBoxItem { Tag: string language }) return;
+        var settings = AppServices.Settings.Current;
+        settings.Language = language;
+        try { AppServices.Settings.Save(settings); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return; }
+        LanguageStatus.Text = L.T("Restart Upshift to apply the language.");
+        LanguageStatus.Visibility = Visibility.Visible;
+    }
 
     private void StartPage_Changed(object sender, SelectionChangedEventArgs e)
     {
@@ -231,14 +247,14 @@ public sealed partial class SettingsPage : Page
     {
         var answer = await ShowDialogAsync(new ContentDialog
         {
-            XamlRoot = XamlRoot, Title = "Reset settings?",
+            XamlRoot = XamlRoot, Title = L.T("Reset settings?"),
             Content = new TextBlock
             {
                 TextWrapping = TextWrapping.Wrap,
                 Text = "Switches, choices and remembered layout go back to their defaults. Your files, hidden games, the SteamGridDB key " +
                        "and everything installed in games stay as they are. Test builds and ANR stay allowed while a game uses them."
             },
-            PrimaryButtonText = "Reset", CloseButtonText = "Cancel", DefaultButton = ContentDialogButton.Close
+            PrimaryButtonText = L.T("Reset"), CloseButtonText = L.T("Cancel"), DefaultButton = ContentDialogButton.Close
         });
         if (answer != ContentDialogResult.Primary) return;
         var s = AppServices.Settings.Current;
@@ -253,7 +269,6 @@ public sealed partial class SettingsPage : Page
         s.OverlayStyle = fresh.OverlayStyle;
         s.OverlayOpacity = fresh.OverlayOpacity;
         s.OverlayItems = null;
-        s.Fsr4ModelDefault = fresh.Fsr4ModelDefault;
         s.TestBuildAutoUpdate = fresh.TestBuildAutoUpdate;
         s.StoreAutoUpdate = fresh.StoreAutoUpdate;
         s.OpenSections = new();
@@ -297,7 +312,7 @@ public sealed partial class SettingsPage : Page
             // Said once, the first time it's turned on.
             await new ContentDialog
             {
-                XamlRoot = XamlRoot, Title = "ANR frame generation (beta)", CloseButtonText = "OK",
+                XamlRoot = XamlRoot, Title = L.T("ANR frame generation (beta)"), CloseButtonText = L.T("OK"),
                 Content = new TextBlock { Text = Upshift.Core.Install.Anr.Notice, TextWrapping = TextWrapping.Wrap }
             }.ShowAsync();
             settings.AnrNoticeShown = true;
@@ -313,28 +328,6 @@ public sealed partial class SettingsPage : Page
         if (_fillingAnr || AnrUpdateBox.SelectedItem is not ComboBoxItem { Tag: string tag }) return;
         var settings = AppServices.Settings.Current;
         settings.StoreAutoUpdate = tag == "auto";
-        try { AppServices.Settings.Save(settings); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
-    }
-
-    // ---------------- FSR 4 model for new installs ----------------
-
-    private bool _fillingModels;
-
-    private void BuildFsr4ModelDefault()
-    {
-        _fillingModels = true;
-        foreach (var choice in Enum.GetValues<Upshift.Core.Install.Fsr4ModelChoice>())
-            Fsr4ModelDefaultBox.Items.Add(new ComboBoxItem { Content = Upshift.Core.Install.Fsr4Models.Label(choice), Tag = choice.ToString() });
-        var current = Upshift.Core.Install.Fsr4Models.Parse(AppServices.Settings.Current.Fsr4ModelDefault).ToString();
-        Fsr4ModelDefaultBox.SelectedItem = Fsr4ModelDefaultBox.Items.OfType<ComboBoxItem>().First(i => (string)i.Tag == current);
-        _fillingModels = false;
-    }
-
-    private void Fsr4ModelDefault_Changed(object sender, SelectionChangedEventArgs e)
-    {
-        if (_fillingModels || Fsr4ModelDefaultBox.SelectedItem is not ComboBoxItem { Tag: string tag }) return;
-        var settings = AppServices.Settings.Current;
-        settings.Fsr4ModelDefault = tag;
         try { AppServices.Settings.Save(settings); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
     }
 
@@ -366,10 +359,10 @@ public sealed partial class SettingsPage : Page
     {
         HiddenRows.Children.Clear();
         var hidden = AppServices.Settings.Current.HiddenGames.OrderBy(h => h.Value, StringComparer.CurrentCultureIgnoreCase).ToList();
-        HiddenExpander.Description = hidden.Count == 0 ? "None hidden." : $"{hidden.Count} hidden. They're still scanned; they just don't show up.";
+        HiddenExpander.Description = hidden.Count == 0 ? L.T("None hidden.") : $"{hidden.Count} hidden. They're still scanned; they just don't show up.";
         if (hidden.Count == 0)
         {
-            HiddenRows.Children.Add(new TextBlock { Text = "No games are hidden.", FontSize = 12, Foreground = Brush("SubtleTextBrush") });
+            HiddenRows.Children.Add(new TextBlock { Text = L.T("No games are hidden."), FontSize = 12, Foreground = Brush("SubtleTextBrush") });
             return;
         }
         foreach (var (id, name) in hidden)
@@ -378,7 +371,7 @@ public sealed partial class SettingsPage : Page
             row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
             row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             row.Children.Add(new TextBlock { Text = name, VerticalAlignment = VerticalAlignment.Center, TextWrapping = TextWrapping.Wrap });
-            var show = new Button { Content = "Show in Library" };
+            var show = new Button { Content = L.T("Show in Library") };
             Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(show, $"Show {name} in Library");
             show.Click += (_, _) =>
             {
@@ -429,7 +422,7 @@ public sealed partial class SettingsPage : Page
         {
             var info = AppServices.UserFiles.Get(kind);
             var texts = new StackPanel { Spacing = 2 };
-            texts.Children.Add(new TextBlock { Text = title, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold });
+            texts.Children.Add(new TextBlock { Text = L.T(title), FontWeight = Microsoft.UI.Text.FontWeights.SemiBold });
             texts.Children.Add(new TextBlock
             {
                 FontSize = 12, TextWrapping = TextWrapping.Wrap, IsTextSelectionEnabled = true,
@@ -469,15 +462,15 @@ public sealed partial class SettingsPage : Page
             }
 
             var running = _searches.TryGetValue(kind, out var search) && search.Running;
-            var select = new Button { Content = "Select file…" };
+            var select = new Button { Content = L.T("Select file…") };
             select.Click += async (_, _) => await SelectUserFileAsync(kind);
-            var find = new Button { Content = running ? "Stop searching" : "Find it for me" };
+            var find = new Button { Content = running ? L.T("Stop searching") : L.T("Find it for me") };
             find.Click += async (_, _) =>
             {
                 if (_searches.TryGetValue(kind, out var s) && s.Running) s.Cts.Cancel();
                 else await FindUserFileAsync(kind);
             };
-            var remove = new Button { Content = "Remove", IsEnabled = info is not null };
+            var remove = new Button { Content = L.T("Remove"), IsEnabled = info is not null };
             remove.Click += async (_, _) =>
             {
                 if (kind == UserFileKind.DlssNr && !await AskAboutGamesUsingDlss5Async()) return;
@@ -515,14 +508,14 @@ public sealed partial class SettingsPage : Page
             texts.Children.RemoveAt(0);
             var card = new Helpers.SettingsCard
             {
-                Header = title, Description = UsedFor(kind), Wide = true, Action = row,
+                Header = L.T(title), Description = UsedFor(kind), Wide = true, Action = row,
                 Keywords = $"{UserFileStore.FileNameFor(kind)} file user dlss5 fsr4 modified"
             };
             (AppliesHere(kind) ? UserFileRows : AdvancedFileRows).Children.Add(card);
             RenderSearch(kind);
         }
         AdvancedFilesExpander.Visibility = AdvancedFileRows.Children.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
-        AdvancedFilesExpander.Description = AdvancedFileRows.Children.Count == 1 ? "1 file for other graphics cards." : $"{AdvancedFileRows.Children.Count} files for other graphics cards.";
+        AdvancedFilesExpander.Description = AdvancedFileRows.Children.Count == 1 ? L.T("1 file for other graphics cards.") : $"{AdvancedFileRows.Children.Count} files for other graphics cards.";
     }
 
     private static string UsedFor(UserFileKind kind) => kind switch
@@ -561,7 +554,7 @@ public sealed partial class SettingsPage : Page
         {
             TextWrapping = TextWrapping.Wrap,
             Text = "These games still use your DLSS 5 file. Yes switches each back to regular OptiScaler (your settings are kept); " +
-                   "No leaves them as they are. Either way, Upshift's stored copy is deleted."
+                   L.T("No leaves them as they are. Either way, Upshift's stored copy is deleted.")
         });
         foreach (var game in games) list.Children.Add(new TextBlock { Text = "• " + game.Name, TextWrapping = TextWrapping.Wrap });
 
@@ -571,8 +564,8 @@ public sealed partial class SettingsPage : Page
         {
             answer = await new ContentDialog
             {
-                XamlRoot = XamlRoot, Title = "Also remove DLSS 5 from these games?", Content = list,
-                PrimaryButtonText = "Yes", SecondaryButtonText = "No", CloseButtonText = "Cancel", DefaultButton = ContentDialogButton.Close
+                XamlRoot = XamlRoot, Title = L.T("Also remove DLSS 5 from these games?"), Content = list,
+                PrimaryButtonText = L.T("Yes"), SecondaryButtonText = L.T("No"), CloseButtonText = L.T("Cancel"), DefaultButton = ContentDialogButton.Close
             }.ShowAsync();
         }
         finally { _dialogOpen = false; }
@@ -592,7 +585,7 @@ public sealed partial class SettingsPage : Page
             {
                 await new ContentDialog
                 {
-                    XamlRoot = XamlRoot, Title = "Some games weren't switched back", CloseButtonText = "OK",
+                    XamlRoot = XamlRoot, Title = L.T("Some games weren't switched back"), CloseButtonText = L.T("OK"),
                     Content = new TextBlock { Text = string.Join("\n", problems), TextWrapping = TextWrapping.Wrap, IsTextSelectionEnabled = true }
                 }.ShowAsync();
             }
@@ -614,7 +607,7 @@ public sealed partial class SettingsPage : Page
         ShowHelixSrSwitch.IsOn = AppServices.ShowHelixSrForTesting;
         PretendAmdDriverBox.Text = AppServices.PretendAmdDriver ?? "";
         PretendGpuBox.Items.Clear();
-        PretendGpuBox.Items.Add(new ComboBoxItem { Content = $"Off (this PC's card: {AppServices.Gpu?.Name ?? "not detected"})" });
+        PretendGpuBox.Items.Add(new ComboBoxItem { Content = $"Off (this PC's card: {AppServices.Gpu?.Name ?? L.T("not detected")})" });
         foreach (var gpu in AppServices.PretendGpus)
             PretendGpuBox.Items.Add(new ComboBoxItem { Content = $"{gpu.Name} ({gpu.Generation})", Tag = gpu });
         PretendGpuBox.SelectedItem = PretendGpuBox.Items.OfType<ComboBoxItem>().FirstOrDefault(i => i.Tag is GpuInfo g && g == AppServices.PretendGpu)
@@ -722,7 +715,7 @@ public sealed partial class SettingsPage : Page
                 FontSize = 12, Foreground = Brush("SubtleTextBrush")
             });
             grid.Children.Add(texts);
-            var use = new Button { Content = "Use this one", VerticalAlignment = VerticalAlignment.Center };
+            var use = new Button { Content = L.T("Use this one"), VerticalAlignment = VerticalAlignment.Center };
             use.Click += async (_, _) => await UseFoundAsync(kind, file.Path);
             Grid.SetColumn(use, 1);
             grid.Children.Add(use);
@@ -766,10 +759,10 @@ public sealed partial class SettingsPage : Page
                     {
                         ReleaseMatch.Matches => $"{release.Name} file added",
                         ReleaseMatch.Different => $"This isn't the {release.Name} file",
-                        _ => "File added, not checked"
+                        _ => L.T("File added, not checked")
                     },
                     Content = new TextBlock { Text = check.Message, TextWrapping = TextWrapping.Wrap },
-                    CloseButtonText = "OK"
+                    CloseButtonText = L.T("OK")
                 });
             }
         }
@@ -781,8 +774,8 @@ public sealed partial class SettingsPage : Page
             {
                 await new ContentDialog
                 {
-                    XamlRoot = XamlRoot, Title = "That file wasn't added",
-                    Content = new TextBlock { Text = Helpers.ScreenText.Clean(ex.Message), TextWrapping = TextWrapping.Wrap }, CloseButtonText = "OK"
+                    XamlRoot = XamlRoot, Title = L.T("That file wasn't added"),
+                    Content = new TextBlock { Text = Helpers.ScreenText.Clean(ex.Message), TextWrapping = TextWrapping.Wrap }, CloseButtonText = L.T("OK")
                 }.ShowAsync();
             }
             finally { _dialogOpen = false; }
@@ -798,9 +791,9 @@ public sealed partial class SettingsPage : Page
     {
         var picked = AppServices.Settings.Current.ScsKillerPath;
         var found = ScsKiller.Find();
-        ScsKillerText.Text = found is null ? "Not found. Get it in the Store, or select SCSKiller.exe if you installed it yourself."
+        ScsKillerText.Text = found is null ? L.T("Not found. Get it in the Store, or select SCSKiller.exe if you installed it yourself.")
             : picked is { Length: > 0 } && found == picked ? $"Using the SCSKiller.exe you selected ({Helpers.ScreenText.FriendlyPath(Path.GetDirectoryName(picked)!)})."
-            : ScsKiller.FromStore ? "Using the copy from the Upscaler Store (in Upshift's folder)." : "Found where SCSKiller's installer puts it.";
+            : ScsKiller.FromStore ? L.T("Using the copy from the Upscaler Store (in Upshift's folder).") : L.T("Found where SCSKiller's installer puts it.");
         ClearScsKillerButton.IsEnabled = picked is { Length: > 0 };
     }
 
@@ -856,7 +849,7 @@ public sealed partial class SettingsPage : Page
         {
             await new ContentDialog
             {
-                XamlRoot = XamlRoot, Title = "OptiScaler test builds", CloseButtonText = "OK",
+                XamlRoot = XamlRoot, Title = L.T("OptiScaler test builds"), CloseButtonText = L.T("OK"),
                 Content = new TextBlock { Text = Services.TestBuilds.NoticeText, TextWrapping = TextWrapping.Wrap }
             }.ShowAsync();
             settings.TestBuildsNoticeShown = true;
@@ -891,13 +884,13 @@ public sealed partial class SettingsPage : Page
         var url = CatalogUrlBox.Text.Trim();
         if (url.Length > 0 && !(Uri.TryCreate(url, UriKind.Absolute, out var uri) && uri.Scheme == Uri.UriSchemeHttps))
         {
-            CatalogStatusText.Text = "Enter an https:// address, or leave it empty to use Upshift's online catalog.";
+            CatalogStatusText.Text = L.T("Enter an https:// address, or leave it empty to use Upshift's online catalog.");
             return;
         }
         var settings = AppServices.Settings.Current;
         settings.CatalogUrl = url;
         AppServices.Settings.Save(settings);
-        CatalogStatusText.Text = "Downloading the catalog…";
+        CatalogStatusText.Text = L.T("Downloading the catalog…");
         AppServices.CatalogStatus = await Core.Catalog.RemoteCatalog.RefreshAsync(AppServices.DataDir, settings.EffectiveCatalogUrl, AppServices.BuiltInCatalog, AppInfo.UserAgent, CancellationToken.None);
         CatalogStatusText.Text = AppServices.CatalogStatus;
     }
@@ -921,8 +914,8 @@ public sealed partial class SettingsPage : Page
         await AppServices.Library.ForgetArtworkMissesAsync();
         AppServices.RaiseArtworkSettingsChanged();
         SteamGridDbStatusText.Text = key.Length == 0
-            ? "Saved. SteamGridDB won't be used."
-            : "Saved. Games without a cover will be looked up again in the background.";
+            ? L.T("Saved. SteamGridDB won't be used.")
+            : L.T("Saved. Games without a cover will be looked up again in the background.");
     }
 
     protected override async void OnNavigatedTo(NavigationEventArgs e)
@@ -936,7 +929,7 @@ public sealed partial class SettingsPage : Page
     {
         if (Services.GameUpdates.IsBusy || Services.InstallRunner.IsRunning)
         {
-            RemoveFromGamesText.Text = "Another change to a game is running. Try again when it has finished.";
+            RemoveFromGamesText.Text = L.T("Another change to a game is running. Try again when it has finished.");
             return;
         }
         var games = AppServices.Library.Current.ToList();
@@ -945,7 +938,7 @@ public sealed partial class SettingsPage : Page
         var fsr4Upgrades = AmdFsr4Upgrade.Records(AppServices.DataDir);
         if (targets.Count == 0 && !cacheBackup && fsr4Upgrades.Count == 0)
         {
-            RemoveFromGamesText.Text = "No game has changes from Upshift.";
+            RemoveFromGamesText.Text = L.T("No game has changes from Upshift.");
             return;
         }
 
@@ -955,7 +948,7 @@ public sealed partial class SettingsPage : Page
         var answer = await ShowDialogAsync(new ContentDialog
         {
             XamlRoot = XamlRoot,
-            Title = "Remove Upshift from all games?",
+            Title = L.T("Remove Upshift from all games?"),
             Content = new ScrollViewer
             {
                 MaxHeight = 360,
@@ -968,7 +961,7 @@ public sealed partial class SettingsPage : Page
                            (Core.Detection.GameNotes.WarnBeforeRemoving(AppServices.EffectiveGpu?.Vendor) ? "\n\n" + Core.Detection.GameNotes.RemoveWarning : "")
                 }
             },
-            PrimaryButtonText = "Remove", CloseButtonText = "Cancel", DefaultButton = ContentDialogButton.Primary
+            PrimaryButtonText = L.T("Remove"), CloseButtonText = L.T("Cancel"), DefaultButton = ContentDialogButton.Primary
         });
         if (answer != ContentDialogResult.Primary) return;
 
@@ -983,13 +976,13 @@ public sealed partial class SettingsPage : Page
             await ShowDialogAsync(new ContentDialog
             {
                 XamlRoot = XamlRoot,
-                Title = summary.Skipped.Count == 0 ? "Upshift was removed from your games" : "Some games were skipped",
+                Title = summary.Skipped.Count == 0 ? L.T("Upshift was removed from your games") : L.T("Some games were skipped"),
                 Content = new ScrollViewer
                 {
                     MaxHeight = 420,
                     Content = new TextBlock { Text = summary.Text(), TextWrapping = TextWrapping.Wrap, IsTextSelectionEnabled = true }
                 },
-                CloseButtonText = "OK"
+                CloseButtonText = L.T("OK")
             });
         }
         catch (Exception ex) when (ex is not OutOfMemoryException)
@@ -1013,6 +1006,6 @@ public sealed partial class SettingsPage : Page
     {
         var cache = Path.Combine(AppServices.DataDir, "library.json");
         if (File.Exists(cache)) File.Delete(cache);
-        CacheStatusText.Text = "Done. The next scan starts fresh. Folders you added yourself are kept.";
+        CacheStatusText.Text = L.T("Done. The next scan starts fresh. Folders you added yourself are kept.");
     }
 }

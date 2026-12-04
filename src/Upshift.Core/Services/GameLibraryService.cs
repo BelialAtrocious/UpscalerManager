@@ -51,6 +51,7 @@ public sealed class GameLibraryService
             var list = await JsonSerializer.DeserializeAsync<List<GameInfo>>(stream, CatalogLoader.JsonOptions) ?? new();
             // Launchers found by older scans (REDlauncher…) are dropped too; newer scans don't add them.
             _current = list.Where(g => PathUtil.SafeDirectoryExists(g.InstallDir) && !IsLauncher(g.Name, g.Source)).ToList();
+            foreach (var game in _current) MigrateArtwork(game);
         }
         catch (Exception ex) when (ex is JsonException or IOException)
         {
@@ -187,6 +188,7 @@ public sealed class GameLibraryService
                             game.ArtworkPath = result.Path;
                             game.ArtworkSource = result.Source;
                             game.ArtworkMissUtc = null;
+                            game.ArtworkMatchingVersion = ArtworkFinder.MatchingVersion;
                         }
                         else if (result.Outcome == ArtworkOutcome.NotFound)
                         {
@@ -292,8 +294,10 @@ public sealed class GameLibraryService
                 {
                     game.ArtworkPath = old.ArtworkPath;
                     game.ArtworkSource = old.ArtworkSource;
+                    game.ArtworkMatchingVersion = old.ArtworkMatchingVersion;
                 }
                 if (game.ArtworkPath is null) game.ArtworkMissUtc = old.ArtworkMissUtc;
+                MigrateArtwork(game);
 
                 // An engine found online stays until the game's own files say otherwise.
                 if (game.Engine == "Unknown")
@@ -441,6 +445,16 @@ public sealed class GameLibraryService
     {
         if (string.IsNullOrEmpty(path)) return false;
         try { return File.Exists(path); } catch { return false; }
+    }
+
+    private static void MigrateArtwork(GameInfo game)
+    {
+        // Keep local Steam artwork and all custom pictures. Online title matches from old versions are retried once.
+        if (game.ArtworkMatchingVersion >= ArtworkFinder.MatchingVersion || game.ArtworkSource == "Steam") return;
+        game.ArtworkPath = null;
+        game.ArtworkSource = null;
+        game.ArtworkMissUtc = null;
+        game.ArtworkMatchingVersion = ArtworkFinder.MatchingVersion;
     }
 
     /// <summary>

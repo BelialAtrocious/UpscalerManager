@@ -110,9 +110,13 @@ public sealed partial class UpdatesPage : Page
         var state = AppUpdates.State;
         var latest = AppUpdates.LatestVersion;
         FrameworkElement action;
-        if (state == AppUpdateState.NotInstalled)
+        if (!Core.Services.AppIdentity.ApplicationUpdatesEnabled)
         {
-            action = new HyperlinkButton { Content = "Releases on GitHub", NavigateUri = new Uri(AppInfo.RepoUrl + "/releases"), HorizontalAlignment = HorizontalAlignment.Right };
+            action = new TextBlock { Text = L.T("Manual updates"), VerticalAlignment = VerticalAlignment.Center };
+        }
+        else if (state == AppUpdateState.NotInstalled)
+        {
+            action = new HyperlinkButton { Content = L.T("Releases on GitHub"), NavigateUri = new Uri(AppInfo.RepoUrl + "/releases"), HorizontalAlignment = HorizontalAlignment.Right };
         }
         else
         {
@@ -125,19 +129,19 @@ public sealed partial class UpdatesPage : Page
                     button.Click += async (_, _) => await AppUpdates.DownloadAndRestartAsync();
                     break;
                 case AppUpdateState.Downloading:
-                    button.Content = "Downloading…";
+                    button.Content = L.T("Downloading…");
                     button.IsEnabled = false;
                     break;
                 case AppUpdateState.Checking:
-                    button.Content = "Checking…";
+                    button.Content = L.T("Checking…");
                     button.IsEnabled = false;
                     break;
                 case AppUpdateState.UpToDate:
-                    button.Content = "Up to date";
+                    button.Content = L.T("Up to date");
                     button.IsEnabled = false;
                     break;
                 default:
-                    button.Content = "Not checked yet";
+                    button.Content = L.T("Not checked yet");
                     button.IsEnabled = false;
                     break;
             }
@@ -145,9 +149,9 @@ public sealed partial class UpdatesPage : Page
             action = button;
         }
         var grid = RowGrid(
-            NameCell("Upshift"),
+            NameCell(Core.Services.AppIdentity.Name),
             Cell($"On this PC: v{AppInfo.Version}"),
-            Cell($"Latest: {(latest is null ? "not checked yet" : "v" + latest)}{(latest is not null && AppUpdates.IsNewer(AppInfo.Version, latest) ? " (yours is newer)" : "")}"),
+            Cell(!Core.Services.AppIdentity.ApplicationUpdatesEnabled ? L.T("Independent local build") : $"Latest: {(latest is null ? "not checked yet" : "v" + latest)}{(latest is not null && AppUpdates.IsNewer(AppInfo.Version, latest) ? " (yours is newer)" : "")}"),
             action);
         AppRowPanel.Children.Add(grid);
         if (AppUpdates.Message.Length > 0)
@@ -206,7 +210,7 @@ public sealed partial class UpdatesPage : Page
         foreach (var app in StoreService.Store.Entries.Where(e => e.Type == Core.Store.StoreTypes.App && StoreService.AppInstalled(e) is not null))
             UsedNowPanel.Children.Add(StoreAppRow(app));
 
-        var more = new HyperlinkButton { Content = "Get more in the Upscaler Store", Padding = new Thickness(0) };
+        var more = new HyperlinkButton { Content = L.T("Get more in the Upscaler Store"), Padding = new Thickness(0) };
         AutomationName(more, "Get more in the Upscaler Store");
         more.Click += (_, _) => (App.MainAppWindow as MainWindow)?.ShowPage("store");
         UsedNowPanel.Children.Add(more);
@@ -223,7 +227,7 @@ public sealed partial class UpdatesPage : Page
     {
         var record = StoreService.AppInstalled(entry)!;
         var newest = StoreService.NewestKnown(entry.Id);
-        var open = new Button { Content = newest is not null && newest.Tag != record.Version ? "Update in the Store" : "Open in the Store" };
+        var open = new Button { Content = newest is not null && newest.Tag != record.Version ? L.T("Update in the Store") : L.T("Open in the Store") };
         AutomationName(open, $"{entry.Name} in the Store");
         open.Click += (_, _) => { StorePage.RequestedEntry = entry.Id; (App.MainAppWindow as MainWindow)?.ShowPage("store"); };
         var border = new Border
@@ -257,10 +261,10 @@ public sealed partial class UpdatesPage : Page
         CheckingRing.Visibility = updates.IsChecking ? Visibility.Visible : Visibility.Collapsed;
         var available = componentUpdates + candidates.Count;
         CheckStatusText.Text = updates.IsChecking
-            ? "Checking GitHub…"
-            : (settings.LastUpdateCheckUtc is { } last ? $"Checked {Checked(last.ToLocalTime())}" : "Not checked yet")
-              + $" · {(available == 0 ? "no updates available" : available == 1 ? "1 update available" : $"{available} updates available")}"
-              + (settings.AutoCheckUpdates ? "" : " · automatic checks are off");
+            ? L.T("Checking GitHub…")
+            : (settings.LastUpdateCheckUtc is { } last ? $"Checked {Checked(last.ToLocalTime())}" : L.T("Not checked yet"))
+              + $" · {(available == 0 ? L.T("no updates available") : available == 1 ? L.T("1 update available") : $"{available} updates available")}"
+              + (settings.AutoCheckUpdates ? "" : L.T(" · automatic checks are off"));
         ToolTipService.SetToolTip(CheckStatusText, updates.LastSummary);
 
         var limited = AppServices.Components.GitHub.RateLimitedUntil;
@@ -292,7 +296,7 @@ public sealed partial class UpdatesPage : Page
             Text = candidates.Count switch
             {
                 0 => $"All {installedByUs} game{(installedByUs == 1 ? "" : "s")} with OptiScaler from this app are up to date",
-                1 => "1 game can be updated",
+                1 => L.T("1 game can be updated"),
                 _ => $"{candidates.Count} games can be updated"
             }
         });
@@ -316,13 +320,13 @@ public sealed partial class UpdatesPage : Page
         {
             var update = new Button
             {
-                Content = "Update selected",
+                Content = L.T("Update selected"),
                 Style = (Style)Application.Current.Resources["AccentButtonStyle"],
                 IsEnabled = !_updatingGames && !GameUpdates.IsBusy
             };
             update.Click += async (_, _) => await UpdateGamesAsync(boxes.Where(b => b.Box.IsChecked == true).Select(b => b.Candidate).ToList());
             GamesPanel.Children.Add(update);
-            GamesPanel.Children.Add(Subtle("Each game's files are saved first, so its update can be undone from the Library. OptiScaler settings are kept. Games with anti-cheat are never updated."));
+            GamesPanel.Children.Add(Subtle(L.T("Each game's files are saved first, so its update can be undone from the Library. OptiScaler settings are kept. Games with anti-cheat are never updated.")));
         }
         _gamesControls = boxes.Select(b => (Control)b.Box).Concat(GamesPanel.Children.OfType<Button>()).ToList();
         _gamesStatus = new TextBlock
@@ -340,7 +344,7 @@ public sealed partial class UpdatesPage : Page
     private static void ShowProgress(TextBlock? status, string text)
     {
         if (status is null) return;
-        status.Text = text;
+        status.Text = L.T(text);
         status.Visibility = Visibility.Visible;
     }
 
@@ -388,14 +392,14 @@ public sealed partial class UpdatesPage : Page
             .Where(c => !AppServices.Settings.Current.HiddenGames.ContainsKey(c.Game.Id)).ToList();
         DlssBorder.Visibility = candidates.Count == 0 && _dlssMessage is null ? Visibility.Collapsed : Visibility.Visible;
 
-        DlssPanel.Children.Add(new TextBlock { Text = "Update DLSS in all games", FontWeight = FontWeights.SemiBold });
+        DlssPanel.Children.Add(new TextBlock { Text = L.T("Update DLSS in all games"), FontWeight = FontWeights.SemiBold });
         if (candidates.Count > 0)
         {
             var target = candidates[0].Target;
             var name = Core.Catalog.DlssNames.Name(AppServices.Catalog.DlssVersionNames, target) ?? "The newest DLSS";
             DlssPanel.Children.Add(Subtle(
-                $"{name} ({target}) can replace the older DLSS file in {(candidates.Count == 1 ? "1 game" : $"{candidates.Count} games")}. " +
-                "Games with anti-cheat are left out."));
+                $"{name} ({target}) can replace the older DLSS file in {(candidates.Count == 1 ? L.T("1 game") : $"{candidates.Count} games")}. " +
+                L.T("Games with anti-cheat are left out.")));
         }
 
         var boxes = new List<(CheckBox Box, DlssCandidate Candidate)>();
@@ -417,14 +421,14 @@ public sealed partial class UpdatesPage : Page
         {
             var update = new Button
             {
-                Content = "Update selected",
+                Content = L.T("Update selected"),
                 Style = (Style)Application.Current.Resources["AccentButtonStyle"],
                 IsEnabled = !_updatingDlss && !GameUpdates.IsBusy
             };
             AutomationName(update, "Update selected DLSS");
             update.Click += async (_, _) => await UpdateDlssAsync(boxes.Where(b => b.Box.IsChecked == true).Select(b => b.Candidate).ToList());
             DlssPanel.Children.Add(update);
-            DlssPanel.Children.Add(Subtle("Each game's original DLSS files are backed up first; \"Restore original files\" in the Library puts them back."));
+            DlssPanel.Children.Add(Subtle(L.T("Each game's original DLSS files are backed up first; \"Restore original files\" in the Library puts them back.")));
         }
         _dlssControls = boxes.Select(b => (Control)b.Box).Concat(DlssPanel.Children.OfType<Button>()).ToList();
         _dlssStatus = new TextBlock
@@ -545,17 +549,17 @@ public sealed partial class UpdatesPage : Page
         var onPc = NewestOnPc(primary);
 
         if (state.OnPc is { } onPcCell)
-            onPcCell.Text = $"On this PC: {(onPc is null ? "Not downloaded" : downloaded.Count > 1 ? $"{V(primary, onPc)} (+{downloaded.Count - 1} older)" : V(primary, onPc))}";
+            onPcCell.Text = $"On this PC: {(onPc is null ? L.T("Not downloaded") : downloaded.Count > 1 ? $"{V(primary, onPc)} (+{downloaded.Count - 1} older)" : V(primary, onPc))}";
 
         if (state.Main is { } main)
         {
             main.Content = kind switch
             {
-                ActionKind.Download => "Download",
+                ActionKind.Download => L.T("Download"),
                 ActionKind.Update => $"Update to {V(primary, target!.Tag)}",
-                ActionKind.UpToDate => "Up to date",
-                ActionKind.NoDownload => "No download",
-                _ => "Not checked yet"
+                ActionKind.UpToDate => L.T("Up to date"),
+                ActionKind.NoDownload => L.T("No download"),
+                _ => L.T("Not checked yet")
             };
             if (kind == ActionKind.Update) main.Style = (Style)Application.Current.Resources["AccentButtonStyle"];
             else main.ClearValue(FrameworkElement.StyleProperty);
@@ -622,11 +626,11 @@ public sealed partial class UpdatesPage : Page
         panel.Children.Add(Subtle(primary.Description));
         if (status.Problem is not null) panel.Children.Add(Subtle(status.Problem));
         if (status.CheckedUtc is { } at)
-            panel.Children.Add(Subtle($"GitHub checked {Checked(at.ToLocalTime().DateTime)}{(status.Status == FetchStatus.NotModified ? " (not modified)" : "")}."));
+            panel.Children.Add(Subtle($"GitHub checked {Checked(at.ToLocalTime().DateTime)}{(status.Status == FetchStatus.NotModified ? L.T(" (not modified)") : "")}."));
 
         if (primary.Id == AppServices.OptiScaler.Id && TestBuildBlock() is { } testBuilds) panel.Children.Add(testBuilds);
 
-        var channel = new ComboBox { Header = "Channel", MinWidth = 260 };
+        var channel = new ComboBox { Header = L.T("Channel"), MinWidth = 260 };
         state.Channel = channel;
         var stableKind = primary.PinnedVersion is null ? "newest full release" : "pinned";
         channel.Items.Add(new ComboBoxItem { Content = $"Stable ({stableKind}{(status.Stable is { } s ? ": " + V(primary, s.Tag) : "")})" });
@@ -641,7 +645,7 @@ public sealed partial class UpdatesPage : Page
             AppServices.Updates.NotifyChanged(); // Library cards and the games list follow the channel
             if (settings.For(primary.Id).KeepUpdated) _ = DownloadKeptAsync();
         };
-        var keep = new ToggleSwitch { Header = "Keep updated", IsOn = pref.KeepUpdated, OnContent = "Download new releases", OffContent = "Off" };
+        var keep = new ToggleSwitch { Header = L.T("Keep updated"), IsOn = pref.KeepUpdated, OnContent = L.T("Download new releases"), OffContent = L.T("Off") };
         state.Keep = keep;
         keep.Toggled += (_, _) =>
         {
@@ -656,7 +660,7 @@ public sealed partial class UpdatesPage : Page
         var releases = status.Releases.ToList();
         if (status.Stable is { } stable && releases.All(r => r.Tag != stable.Tag)) releases.Add(stable); // pinned but older than the listed ones
         var picked = releases.FirstOrDefault(r => r.Tag == state.Picked) ?? status.For(pref.Channel) ?? releases.FirstOrDefault();
-        var versions = new ComboBox { Header = "Version", MinWidth = 260, IsEnabled = releases.Count > 0 };
+        var versions = new ComboBox { Header = L.T("Version"), MinWidth = 260, IsEnabled = releases.Count > 0 };
         foreach (var r in releases)
             versions.Items.Add(new ComboBoxItem { Content = VersionItemText(primary, members, status, r), Tag = r.Tag });
         state.Versions = versions;
@@ -672,11 +676,11 @@ public sealed partial class UpdatesPage : Page
 
         var download = new Button
         {
-            Content = picked is null ? "Download" : $"Download {V(primary, picked.Tag)}",
+            Content = picked is null ? L.T("Download") : $"Download {V(primary, picked.Tag)}",
             VerticalAlignment = VerticalAlignment.Bottom
         };
         download.Click += async (_, _) => await DownloadAsync(primary, members, picked!, state);
-        var remove = new Button { Content = "Remove downloaded copy", VerticalAlignment = VerticalAlignment.Bottom };
+        var remove = new Button { Content = L.T("Remove downloaded copy"), VerticalAlignment = VerticalAlignment.Bottom };
         remove.Click += (_, _) =>
         {
             state.Message = null;
@@ -702,7 +706,7 @@ public sealed partial class UpdatesPage : Page
                 MaxHeight = 280,
                 Content = new TextBlock
                 {
-                    Text = PlainText(picked.Notes) is { Length: > 0 } text ? text : "This release has no notes.",
+                    Text = PlainText(picked.Notes) is { Length: > 0 } text ? text : L.T("This release has no notes."),
                     TextWrapping = TextWrapping.Wrap, IsTextSelectionEnabled = true, FontSize = 13
                 }
             });
@@ -734,26 +738,26 @@ public sealed partial class UpdatesPage : Page
         var stableText = stable.TrimStart('v');
 
         var body = new StackPanel { Spacing = 8 };
-        body.Children.Add(new TextBlock { Text = "Test builds", FontWeight = FontWeights.SemiBold });
-        body.Children.Add(new TextBlock { Text = "Untested development builds. May crash games.", FontSize = 12, Foreground = Brush("SystemFillColorCautionBrush") });
+        body.Children.Add(new TextBlock { Text = L.T("Test builds"), FontWeight = FontWeights.SemiBold });
+        body.Children.Add(new TextBlock { Text = L.T("Untested development builds. May crash games."), FontSize = 12, Foreground = Brush("SystemFillColorCautionBrush") });
 
         if (on)
         {
             var newest = AppServices.Updates.Target(test);
             var line = Subtle(newest is null
-                ? "No test build found yet. Press Check now."
+                ? L.T("No test build found yet. Press Check now.")
                 : $"Newest: {V(test, newest.Tag)}");
             ToolTipService.SetToolTip(line, $"From OptiScaler's official nightly builds on GitHub ({test.Repo}), never from anywhere else.");
             body.Children.Add(line);
             var games = GameUpdates.GamesForTestBuild();
             if (newest is not null && games.Count > 0)
             {
-                var pick = new ComboBox { Header = "Game", MinWidth = 260 };
-                Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(pick, "Game for the test build");
+                var pick = new ComboBox { Header = L.T("Game"), MinWidth = 260 };
+                Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(pick, L.T("Game for the test build"));
                 foreach (var g in games) pick.Items.Add(new ComboBoxItem { Content = g.Name, Tag = g });
                 pick.SelectedIndex = 0;
                 var install = new Button { Content = $"Install {V(test, newest.Tag)}", VerticalAlignment = VerticalAlignment.Bottom, IsEnabled = !_testBusy };
-                Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(install, "Install test build");
+                Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(install, L.T("Install test build"));
                 install.Click += async (_, _) =>
                 {
                     if (pick.SelectedItem is ComboBoxItem { Tag: GameInfo game }) await RunTestAsync(game, $"{game.Name}: installing {V(test, newest.Tag)}…",
@@ -761,7 +765,7 @@ public sealed partial class UpdatesPage : Page
                 };
                 body.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10, Children = { pick, install } });
             }
-            else if (newest is not null && onTest.Count == 0) body.Children.Add(Subtle("Install OptiScaler in a game first; then it can move to a test build here."));
+            else if (newest is not null && onTest.Count == 0) body.Children.Add(Subtle(L.T("Install OptiScaler in a game first; then it can move to a test build here.")));
         }
 
         foreach (var game in onTest)
@@ -827,7 +831,7 @@ public sealed partial class UpdatesPage : Page
 
         var link = new HyperlinkButton
         {
-            Content = "What's new",
+            Content = L.T("What's new"),
             HorizontalAlignment = HorizontalAlignment.Right,
             NavigateUri = new Uri(release?.HtmlUrl is { Length: > 0 } url ? url : $"https://github.com/{bundled.Repo}/releases")
         };
@@ -889,8 +893,8 @@ public sealed partial class UpdatesPage : Page
         void Refresh()
         {
             var have = sources.Count(UpscalerUpdates.IsOnThisPc);
-            state.OnPc!.Text = $"On this PC: {(have == 0 ? "Not downloaded" : have == sources.Count ? $"all {sources.Count} files" : $"{have} of {sources.Count} files")}";
-            state.Main!.Content = have == sources.Count ? "Downloaded" : "Download files";
+            state.OnPc!.Text = $"On this PC: {(have == 0 ? L.T("Not downloaded") : have == sources.Count ? $"all {sources.Count} files" : $"{have} of {sources.Count} files")}";
+            state.Main!.Content = have == sources.Count ? L.T("Downloaded") : L.T("Download files");
             state.Main.IsEnabled = have < sources.Count && !state.Busy;
             state.Ring!.IsActive = state.Busy;
             state.Ring.Visibility = state.Busy ? Visibility.Visible : Visibility.Collapsed;
@@ -912,7 +916,7 @@ public sealed partial class UpdatesPage : Page
             string.Join(", ", sources.Select(s => $"{s.File} (v{Helpers.Ui.VersionLabel(s.Version, s.File)})")) + "."));
         panel.Children.Add(Subtle(games switch
         {
-            0 => "No game in your Library has an older copy Upshift can replace.",
+            0 => L.T("No game in your Library has an older copy Upshift can replace."),
             1 => "1 game in your Library can use them: open it in the Library > Upscaler files (advanced).",
             _ => $"{games} games in your Library can use them: open each in the Library > Upscaler files (advanced)."
         }));
@@ -920,7 +924,7 @@ public sealed partial class UpdatesPage : Page
         if (old.Count > 0)
         {
             // Earlier versions of Upshift downloaded the whole release here; games never used it.
-            var remove = new Button { Content = "Remove the full release download", Margin = new Thickness(0, 6, 0, 0) };
+            var remove = new Button { Content = L.T("Remove the full release download"), Margin = new Thickness(0, 6, 0, 0) };
             remove.Click += (_, _) =>
             {
                 foreach (var copy in AppServices.Components.Downloaded(primary))
@@ -928,7 +932,7 @@ public sealed partial class UpdatesPage : Page
                     try { AppServices.Components.Remove(primary, copy.Version); }
                     catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { state.Message = $"Couldn't remove it: {Helpers.ScreenText.Clean(ex.Message)}"; }
                 }
-                state.Message ??= "Removed. Only the single files games use are kept.";
+                state.Message ??= L.T("Removed. Only the single files games use are kept.");
                 Rebuild();
             };
             panel.Children.Add(Subtle($"An older Upshift downloaded the whole {primary.Name} release ({string.Join(", ", old.Select(o => o.Version))}). Games don't use it."));
@@ -964,7 +968,7 @@ public sealed partial class UpdatesPage : Page
                 }), CancellationToken.None);
                 done.Add($"{source.File} {source.Version}");
             }
-            state.Message = done.Count == 0 ? "Already on this PC." : $"Downloaded and checked (signature and version): {string.Join(", ", done)}.";
+            state.Message = done.Count == 0 ? L.T("Already on this PC.") : $"Downloaded and checked (signature and version): {string.Join(", ", done)}.";
         }
         catch (ComponentDownloadException ex)
         {
@@ -1007,11 +1011,11 @@ public sealed partial class UpdatesPage : Page
 
     private static TextBlock NameCell(string text, bool indent = false) => new()
     {
-        Text = text, FontWeight = indent ? FontWeights.Normal : FontWeights.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis,
+        Text = L.T(text), FontWeight = indent ? FontWeights.Normal : FontWeights.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis,
         Margin = new Thickness(indent ? 16 : 0, 0, 0, 0)
     };
 
-    private static TextBlock Cell(string text) => new() { Text = text, FontSize = 13, TextTrimming = TextTrimming.CharacterEllipsis };
+    private static TextBlock Cell(string text) => new() { Text = L.T(text), FontSize = 13, TextTrimming = TextTrimming.CharacterEllipsis };
 
     private static TextBlock Subtle(string text) => Helpers.Hints.Note(text);
 

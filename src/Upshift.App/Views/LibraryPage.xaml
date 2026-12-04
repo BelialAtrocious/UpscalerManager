@@ -3,6 +3,7 @@
     x:Class="Upshift.App.Views.LibraryPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:loc="using:Upshift.App.Helpers"
     xmlns:vm="using:Upshift.App.ViewModels"
     xmlns:views="using:Upshift.App.Views"
     xmlns:helpers="using:Upshift.App.Helpers"
@@ -15,7 +16,7 @@
                     <TextBlock Text="{x:Bind Text}" FontSize="10" FontWeight="SemiBold" Foreground="{x:Bind Foreground}" />
                     <!-- Upshift updated one of this technology's files -->
                     <FontIcon Glyph="&#xE74A;" FontSize="8" FontWeight="Bold" Foreground="{x:Bind Foreground}" VerticalAlignment="Center"
-                              Visibility="{x:Bind Updated}" ToolTipService.ToolTip="Updated by Upshift" />
+                              Visibility="{x:Bind Updated}" ToolTipService.ToolTip="{loc:Translate Key=sFCB93B155B15}" />
                 </StackPanel>
             </Border>
         </DataTemplate>
@@ -25,19 +26,19 @@
                         PointerEntered="Card_PointerEntered" PointerExited="Card_PointerExited">
                 <StackPanel.ContextFlyout>
                     <MenuFlyout>
-                        <MenuFlyoutItem Text="Choose picture…" Tag="{x:Bind}" Click="ChoosePicture_Click">
+                        <MenuFlyoutItem Text="{loc:Translate Key=s8781AF44BD23}" Tag="{x:Bind}" Click="ChoosePicture_Click">
                             <MenuFlyoutItem.Icon>
                                 <FontIcon Glyph="&#xEB9F;" />
                             </MenuFlyoutItem.Icon>
                         </MenuFlyoutItem>
-                        <MenuFlyoutItem Text="Reset picture" Tag="{x:Bind}" Click="ResetPicture_Click"
+                        <MenuFlyoutItem Text="{loc:Translate Key=s81047D5FDC26}" Tag="{x:Bind}" Click="ResetPicture_Click"
                                         IsEnabled="{x:Bind HasCustomArtwork, Mode=OneWay}">
                             <MenuFlyoutItem.Icon>
                                 <FontIcon Glyph="&#xE777;" />
                             </MenuFlyoutItem.Icon>
                         </MenuFlyoutItem>
                         <MenuFlyoutSeparator />
-                        <MenuFlyoutItem Text="Hide from library" Tag="{x:Bind}" Click="HideGame_Click">
+                        <MenuFlyoutItem Text="{loc:Translate Key=sC85D01812353}" Tag="{x:Bind}" Click="HideGame_Click">
                             <MenuFlyoutItem.Icon>
                                 <FontIcon Glyph="&#xED1A;" />
                             </MenuFlyoutItem.Icon>
@@ -75,7 +76,7 @@
                             Width="40" Height="40" CornerRadius="20" Padding="0" Margin="8"
                             HorizontalAlignment="Right" VerticalAlignment="Bottom"
                             Background="{StaticResource UpshiftAccentBrush}" BorderThickness="0"
-                            AutomationProperties.Name="Play" ToolTipService.ToolTip="{x:Bind PlayTip}">
+                            AutomationProperties.Name="{loc:Translate Key=s436E61016E26}" ToolTipService.ToolTip="{x:Bind PlayTip}">
                         <FontIcon Glyph="&#xE768;" FontSize="16" Foreground="White" />
                     </Button>
                 </Grid>
@@ -129,7 +130,7 @@
                     <StackPanel Orientation="Horizontal" Spacing="3">
                         <TextBlock Text="{x:Bind Chip.Text}" FontSize="12" FontWeight="SemiBold" Foreground="{x:Bind Chip.Foreground}" />
                         <FontIcon Glyph="&#xE74A;" FontSize="9" FontWeight="Bold" Foreground="{x:Bind Chip.Foreground}" VerticalAlignment="Center"
-                                  Visibility="{x:Bind Chip.Updated}" ToolTipService.ToolTip="Updated by Upshift" />
+                                  Visibility="{x:Bind Chip.Updated}" ToolTipService.ToolTip="{loc:Translate Key=sFCB93B155B15}" />
                     </StackPanel>
                 </Border>
                 <StackPanel Grid.Column="1" Spacing="2">
@@ -144,7 +145,7 @@
                 <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                     <Button Content="{x:Bind UpdateLabel}" Tag="{x:Bind}" Click="UpdateFile_Click"
                             Visibility="{x:Bind CanUpdate}" AutomationProperties.Name="{x:Bind UpdateName}" />
-                    <Button Content="Restore original" Tag="{x:Bind}" Click="RestoreFile_Click"
+                    <Button Content="{loc:Translate Key=s31D9CA80E7AE}" Tag="{x:Bind}" Click="RestoreFile_Click"
                             Visibility="{x:Bind CanRestore}" AutomationProperties.Name="{x:Bind RestoreName}" />
                 </StackPanel>
             </Grid>
@@ -182,33 +183,33 @@
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
                 <StackPanel VerticalAlignment="Center" Spacing="2">
-                    <TextBlock Text="Library" FontSize="26" FontWeight="SemiBold" />
-                    <TextBlock Text="Better upscaling in any game. One click, undo anytime." Foreground="{StaticResource SubtleTextBrush}" />
+                    <TextBlock Text="{loc:Translate Key=sDC20B3D5D2CD}" FontSize="26" FontWeight="SemiBold" />
+                    <TextBlock Text="{loc:Translate Key=s56F828AD9B16}" Foreground="{StaticResource SubtleTextBrush}" />
                 </StackPanel>
                 <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                 <!-- Install on several games: tick cards, then one button -->
-                <Button x:Name="BatchInstallButton" Style="{StaticResource AccentButtonStyle}" Content="Install OptiScaler" Visibility="Collapsed"
-                        Click="BatchInstall_Click" AutomationProperties.Name="Install OptiScaler on the selected games" />
+                <Button x:Name="BatchInstallButton" Style="{StaticResource AccentButtonStyle}" Content="{loc:Translate Key=s70D47761D330}" Visibility="Collapsed"
+                        Click="BatchInstall_Click" AutomationProperties.Name="{loc:Translate Key=sC19AF8854D3A}" />
                 <ToggleButton x:Name="SelectGamesButton" Checked="SelectGames_Changed" Unchecked="SelectGames_Changed"
-                              AutomationProperties.Name="Select games" ToolTipService.ToolTip="Pick several games to install OptiScaler on at once">
+                              AutomationProperties.Name="{loc:Translate Key=s66973FA7D0B8}" ToolTipService.ToolTip="{loc:Translate Key=s070FEDE820A4}">
                     <StackPanel Orientation="Horizontal" Spacing="8">
                         <FontIcon Glyph="&#xE762;" FontSize="14" />
-                        <TextBlock x:Name="SelectGamesText" Text="Select" />
+                        <TextBlock x:Name="SelectGamesText" Text="{loc:Translate Key=s2A78025DE6AA}" />
                     </StackPanel>
                 </ToggleButton>
                 <SplitButton Command="{x:Bind ViewModel.ScanCommand}">
                     <StackPanel Orientation="Horizontal" Spacing="8">
                         <FontIcon Glyph="&#xE72C;" FontSize="14" />
-                        <TextBlock Text="Scan for games" />
+                        <TextBlock Text="{loc:Translate Key=s3E19D372D8FF}" />
                     </StackPanel>
                     <SplitButton.Flyout>
                         <MenuFlyout Placement="BottomEdgeAlignedRight">
-                            <MenuFlyoutItem Text="Scan all drives (slower)" Command="{x:Bind ViewModel.DeepScanCommand}">
+                            <MenuFlyoutItem Text="{loc:Translate Key=sB0832105980F}" Command="{x:Bind ViewModel.DeepScanCommand}">
                                 <MenuFlyoutItem.Icon>
                                     <FontIcon Glyph="&#xEDA2;" />
                                 </MenuFlyoutItem.Icon>
                             </MenuFlyoutItem>
-                            <MenuFlyoutItem Text="Add a game folder…" Click="AddFolder_Click">
+                            <MenuFlyoutItem Text="{loc:Translate Key=s5FC440B01DED}" Click="AddFolder_Click">
                                 <MenuFlyoutItem.Icon>
                                     <FontIcon Glyph="&#xE8F4;" />
                                 </MenuFlyoutItem.Icon>
@@ -223,35 +224,35 @@
             <StackPanel Grid.Row="1">
                 <InfoBar IsOpen="{x:Bind ViewModel.HasDlssNotice, Mode=OneWay}" Severity="Informational"
                          Title="{x:Bind ViewModel.DlssNotice, Mode=OneWay}" Closed="DlssNotice_Closed"
-                         Visibility="{x:Bind ViewModel.HasDlssNotice, Mode=OneWay}" AutomationProperties.Name="DLSS notice">
+                         Visibility="{x:Bind ViewModel.HasDlssNotice, Mode=OneWay}" AutomationProperties.Name="{loc:Translate Key=s2C9077986A11}">
                     <InfoBar.ActionButton>
-                        <Button Content="Review" Click="DlssNoticeReview_Click" />
+                        <Button Content="{loc:Translate Key=sAFF0766A5290}" Click="DlssNoticeReview_Click" />
                     </InfoBar.ActionButton>
                 </InfoBar>
                 <!-- OptiScaler test builds: updated, or (Ask first) a newer one is available -->
                 <InfoBar IsOpen="{x:Bind ViewModel.HasTestBuildNotice, Mode=OneWay}" Severity="Informational"
                          Title="OptiScaler test builds" Message="{x:Bind ViewModel.TestBuildNotice, Mode=OneWay}" Closed="TestBuildNotice_Closed"
-                         Visibility="{x:Bind ViewModel.HasTestBuildNotice, Mode=OneWay}" AutomationProperties.Name="Test build notice">
+                         Visibility="{x:Bind ViewModel.HasTestBuildNotice, Mode=OneWay}" AutomationProperties.Name="{loc:Translate Key=s0D625A37A544}">
                     <InfoBar.ActionButton>
-                        <Button Content="Update now" Click="TestBuildUpdateNow_Click" AutomationProperties.Name="Update test builds now"
+                        <Button Content="{loc:Translate Key=s63BF045213CE}" Click="TestBuildUpdateNow_Click" AutomationProperties.Name="{loc:Translate Key=s1F225997BBFB}"
                                 Visibility="{x:Bind ViewModel.TestBuildNoticeAsks, Mode=OneWay}" />
                     </InfoBar.ActionButton>
                 </InfoBar>
                 <!-- ANR (experimental) was updated, or (Ask first) a new version is available -->
                 <InfoBar IsOpen="{x:Bind ViewModel.HasAnrNotice, Mode=OneWay}" Severity="Informational"
                          Title="Upscaler Store" Message="{x:Bind ViewModel.AnrNotice, Mode=OneWay}" Closed="AnrNotice_Closed"
-                         Visibility="{x:Bind ViewModel.HasAnrNotice, Mode=OneWay}" AutomationProperties.Name="ANR notice">
+                         Visibility="{x:Bind ViewModel.HasAnrNotice, Mode=OneWay}" AutomationProperties.Name="{loc:Translate Key=sF7AE84A88439}">
                     <InfoBar.ActionButton>
-                        <Button Content="Update now" Click="AnrUpdateNow_Click" AutomationProperties.Name="Update store add-ons now"
+                        <Button Content="{loc:Translate Key=s63BF045213CE}" Click="AnrUpdateNow_Click" AutomationProperties.Name="{loc:Translate Key=sE1C51C924751}"
                                 Visibility="{x:Bind ViewModel.AnrNoticeAsks, Mode=OneWay}" />
                     </InfoBar.ActionButton>
                 </InfoBar>
                 <!-- A game set to HelixSR went back to its previous upscaler (HelixSR's files were missing or removed) -->
                 <InfoBar IsOpen="{x:Bind ViewModel.HasHelixSrNotice, Mode=OneWay}" Severity="Warning"
                          Title="HelixSR (experimental)" Message="{x:Bind ViewModel.HelixSrNotice, Mode=OneWay}" Closed="HelixSrNotice_Closed"
-                         Visibility="{x:Bind ViewModel.HasHelixSrNotice, Mode=OneWay}" AutomationProperties.Name="HelixSR notice">
+                         Visibility="{x:Bind ViewModel.HasHelixSrNotice, Mode=OneWay}" AutomationProperties.Name="{loc:Translate Key=s3E730B3A0D86}">
                     <InfoBar.ActionButton>
-                        <Button Content="Turn HelixSR back on" Click="ResumeHelixSr_Click" AutomationProperties.Name="Turn HelixSR back on"
+                        <Button Content="{loc:Translate Key=sC9BEF7549559}" Click="ResumeHelixSr_Click" AutomationProperties.Name="{loc:Translate Key=sC9BEF7549559}"
                                 Visibility="{x:Bind ViewModel.HasHelixSrPaused, Mode=OneWay}" />
                     </InfoBar.ActionButton>
                 </InfoBar>
@@ -265,12 +266,12 @@
             <ScrollViewer Grid.Row="3" HorizontalScrollMode="Auto" HorizontalScrollBarVisibility="Auto"
                           VerticalScrollMode="Disabled" VerticalScrollBarVisibility="Disabled">
                 <SelectorBar x:Name="FilterBar" SelectionChanged="FilterBar_SelectionChanged">
-                    <SelectorBarItem Text="All" IsSelected="True" />
-                    <SelectorBarItem Text="Upscalers" ToolTipService.ToolTip="Games with DLSS, FSR or XeSS" />
-                    <SelectorBarItem Text="OptiScaler" ToolTipService.ToolTip="Games with OptiScaler found in their folder" />
-                    <SelectorBarItem Text="Blocked" ToolTipService.ToolTip="Games with anti-cheat: nothing is installed or updated" />
-                    <SelectorBarItem Text="Suggestions" ToolTipService.ToolTip="Games with suggestions from the OptiScaler wiki" />
-                    <SelectorBarItem Text="Updates" ToolTipService.ToolTip="Updates available: a newer OptiScaler can be installed" />
+                    <SelectorBarItem Text="{loc:Translate Key=sA52ACE420F21}" IsSelected="True" />
+                    <SelectorBarItem Text="{loc:Translate Key=s9996F6B4BDFA}" ToolTipService.ToolTip="{loc:Translate Key=sFB5AE9D9B0E7}" />
+                    <SelectorBarItem Text="OptiScaler" ToolTipService.ToolTip="{loc:Translate Key=sB65AD4BFC156}" />
+                    <SelectorBarItem Text="{loc:Translate Key=s18F2A0947F9D}" ToolTipService.ToolTip="{loc:Translate Key=sD75A6EFF5493}" />
+                    <SelectorBarItem Text="{loc:Translate Key=s16C1D601FC66}" ToolTipService.ToolTip="{loc:Translate Key=sC03FC997EA8D}" />
+                    <SelectorBarItem Text="{loc:Translate Key=s22E2BADA8F1C}" ToolTipService.ToolTip="{loc:Translate Key=s4297D5DE158A}" />
                     <!-- Names what's out of date across the library, e.g. "DLSS + XeSS updates (7)" -->
                     <SelectorBarItem Text="{x:Bind ViewModel.UpscalerFilterLabel, Mode=OneWay}"
                                      ToolTipService.ToolTip="{x:Bind ViewModel.UpscalerFilterTip, Mode=OneWay}" />
@@ -287,7 +288,7 @@
                               Visibility="{x:Bind ViewModel.IsBusy, Mode=OneWay}" />
                 <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.StatusText, Mode=OneWay}" FontSize="12"
                            Foreground="{StaticResource SubtleTextBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                <Button Grid.Column="2" Content="Cancel" Command="{x:Bind ViewModel.CancelScanCommand}"
+                <Button Grid.Column="2" Content="{loc:Translate Key=s19766ED6CCB2}" Command="{x:Bind ViewModel.CancelScanCommand}"
                         Visibility="{x:Bind ViewModel.IsBusy, Mode=OneWay}" />
             </Grid>
 
@@ -301,9 +302,9 @@
 
             <StackPanel Grid.Row="5" Visibility="{x:Bind ViewModel.HasNoGames, Mode=OneWay}"
                         VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="8" MaxWidth="320">
-                <TextBlock Text="No games to show" FontSize="18" FontWeight="SemiBold" HorizontalAlignment="Center" />
+                <TextBlock Text="{loc:Translate Key=s293B2365EECA}" FontSize="18" FontWeight="SemiBold" HorizontalAlignment="Center" />
                 <TextBlock TextWrapping="Wrap" TextAlignment="Center" Foreground="{StaticResource SubtleTextBrush}"
-                           Text="Try a different filter, scan all drives, or add a game folder yourself from the Scan menu." />
+                           Text="{loc:Translate Key=s6D14116BFD74}" />
             </StackPanel>
         </Grid>
 
@@ -351,10 +352,10 @@
                     </Grid.RowDefinitions>
 
                     <Button x:Name="BackButton" Click="Back_Click" Padding="10,6" Background="#33FFFFFF" Foreground="White" BorderThickness="0"
-                            AutomationProperties.Name="Back to the Library" ToolTipService.ToolTip="Back to the Library (Esc)">
+                            AutomationProperties.Name="{loc:Translate Key=s6A43B31DA66A}" ToolTipService.ToolTip="{loc:Translate Key=sF78C5B2356AF}">
                         <StackPanel Orientation="Horizontal" Spacing="8">
                             <FontIcon Glyph="&#xE72B;" FontSize="13" />
-                            <TextBlock Text="Library" />
+                            <TextBlock Text="{loc:Translate Key=sDC20B3D5D2CD}" />
                         </StackPanel>
                     </Button>
 
@@ -371,36 +372,36 @@
                         <TextBlock x:Name="HeaderTitle" Text="{x:Bind ViewModel.Selected.Name, Mode=OneWay}" FontSize="30" FontWeight="SemiBold" Foreground="White"
                                    TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" />
                         <TextBlock Foreground="#E6FFFFFF" FontSize="13" TextWrapping="Wrap">
-                            <Run Text="{x:Bind ViewModel.Selected.SourceText, Mode=OneWay}" /><Run Text="  ·  " /><Run Text="{x:Bind ViewModel.Selected.ApiText, Mode=OneWay}" /><Run Text="  ·  " /><Run Text="{x:Bind ViewModel.Selected.EngineText, Mode=OneWay}" /><Run Text="  ·  " /><Run Text="{x:Bind ViewModel.Selected.BuildText, Mode=OneWay}" /><Run Text="  ·  Anti-cheat: " /><Run Text="{x:Bind ViewModel.Selected.AntiCheatText, Mode=OneWay}" />
+                            <Run Text="{x:Bind ViewModel.Selected.SourceText, Mode=OneWay}" /><Run Text="  ·  " /><Run Text="{x:Bind ViewModel.Selected.ApiText, Mode=OneWay}" /><Run Text="  ·  " /><Run Text="{x:Bind ViewModel.Selected.EngineText, Mode=OneWay}" /><Run Text="  ·  " /><Run Text="{x:Bind ViewModel.Selected.BuildText, Mode=OneWay}" /><Run Text="{loc:Translate Key=sED565E61DF71}" /><Run Text="{x:Bind ViewModel.Selected.AntiCheatText, Mode=OneWay}" />
                         </TextBlock>
                         <!-- FSR 4 in use, with this game's model: "FSR 4: OptiScaler's built-in · v… · Lite model" -->
                         <TextBlock Text="{x:Bind ViewModel.Selected.Fsr4Text, Mode=OneWay}" Visibility="{x:Bind ViewModel.Selected.HasFsr4Text, Mode=OneWay}"
-                                   Foreground="#E6FFFFFF" FontSize="13" TextWrapping="Wrap" AutomationProperties.Name="FSR 4 in use" />
+                                   Foreground="#E6FFFFFF" FontSize="13" TextWrapping="Wrap" AutomationProperties.Name="{loc:Translate Key=sE151D397B8CD}" />
                     </StackPanel>
 
                     <!-- Main actions -->
                     <StackPanel x:Name="HeaderActions" Grid.Row="1" Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Bottom">
                         <Button Click="OpenFolder_Click" Padding="10,8" Background="#33FFFFFF" Foreground="White" BorderThickness="0"
-                                AutomationProperties.Name="Open game folder" ToolTipService.ToolTip="Open game folder">
+                                AutomationProperties.Name="{loc:Translate Key=s553221725E47}" ToolTipService.ToolTip="{loc:Translate Key=s553221725E47}">
                             <FontIcon Glyph="&#xE838;" FontSize="16" />
                         </Button>
-                        <Button Content="Install OptiScaler" Click="Install_Click" Padding="14,8"
+                        <Button Content="{loc:Translate Key=s70D47761D330}" Click="Install_Click" Padding="14,8"
                                 Visibility="{x:Bind ViewModel.Selected.ShowInstallButton, Mode=OneWay}"
-                                IsEnabled="{x:Bind ViewModel.Selected.CanInstall, Mode=OneWay}" AutomationProperties.Name="Install OptiScaler" />
+                                IsEnabled="{x:Bind ViewModel.Selected.CanInstall, Mode=OneWay}" AutomationProperties.Name="{loc:Translate Key=s70D47761D330}" />
                         <Button Content="{x:Bind ViewModel.Selected.UpdateButtonText, Mode=OneWay}" Click="Update_Click" Padding="14,8"
                                 Visibility="{x:Bind ViewModel.Selected.HasUpdate, Mode=OneWay}" IsEnabled="{x:Bind ViewModel.IsIdle, Mode=OneWay}" />
-                        <Button Style="{StaticResource AccentButtonStyle}" Click="Play_Click" Padding="22,8" AutomationProperties.Name="Play"
+                        <Button Style="{StaticResource AccentButtonStyle}" Click="Play_Click" Padding="22,8" AutomationProperties.Name="{loc:Translate Key=s436E61016E26}"
                                 IsEnabled="{x:Bind ViewModel.CanPlaySelected, Mode=OneWay}"
                                 ToolTipService.ToolTip="{x:Bind ViewModel.Selected.PlayTip, Mode=OneWay}">
                             <StackPanel Orientation="Horizontal" Spacing="8">
                                 <FontIcon Glyph="&#xE768;" FontSize="14" />
-                                <TextBlock Text="Play" FontWeight="SemiBold" />
+                                <TextBlock Text="{loc:Translate Key=s436E61016E26}" FontWeight="SemiBold" />
                             </StackPanel>
                         </Button>
                     </StackPanel>
                     <!-- The key for OptiScaler's in-game menu, under Play -->
                     <TextBlock Grid.Row="2" Grid.Column="2" HorizontalAlignment="Right" Margin="0,6,0,0" FontSize="12" Foreground="#CCFFFFFF"
-                               Text="{x:Bind ViewModel.Selected.MenuKeyText, Mode=OneWay}" AutomationProperties.Name="OptiScaler menu key"
+                               Text="{x:Bind ViewModel.Selected.MenuKeyText, Mode=OneWay}" AutomationProperties.Name="{loc:Translate Key=s07F7EB88657B}"
                                Visibility="{x:Bind ViewModel.Selected.HasMenuKey, Mode=OneWay}" />
                 </Grid>
             </Grid>
@@ -416,17 +417,17 @@
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
                 <StackPanel Orientation="Horizontal" Spacing="8">
-                    <SelectorBar x:Name="TabBar" SelectionChanged="TabBar_SelectionChanged" AutomationProperties.Name="Game page tabs">
-                        <SelectorBarItem Text="Overview" Tag="overview" IsSelected="True" />
-                        <SelectorBarItem Text="Upscaling" Tag="upscaling" />
-                        <SelectorBarItem Text="Performance" Tag="performance" />
+                    <SelectorBar x:Name="TabBar" SelectionChanged="TabBar_SelectionChanged" AutomationProperties.Name="{loc:Translate Key=s9ACAB6B8DCB2}">
+                        <SelectorBarItem Text="{loc:Translate Key=sD4B1EA5708DD}" Tag="overview" IsSelected="True" />
+                        <SelectorBarItem Text="{loc:Translate Key=sD827FEA4F9A0}" Tag="upscaling" />
+                        <SelectorBarItem Text="{loc:Translate Key=s442ADED87A55}" Tag="performance" />
                     </SelectorBar>
                     <!-- Files and History: what Upshift changed, for when something needs checking -->
-                    <DropDownButton x:Name="AdvancedButton" Content="Advanced" VerticalAlignment="Center" AutomationProperties.Name="Advanced">
+                    <DropDownButton x:Name="AdvancedButton" Content="{loc:Translate Key=s9F088DBEBD6C}" VerticalAlignment="Center" AutomationProperties.Name="{loc:Translate Key=s9F088DBEBD6C}">
                         <DropDownButton.Flyout>
                             <MenuFlyout Placement="Bottom">
-                                <MenuFlyoutItem Text="Files" Tag="files" Click="AdvancedItem_Click" />
-                                <MenuFlyoutItem Text="History" Tag="history" Click="AdvancedItem_Click" />
+                                <MenuFlyoutItem Text="{loc:Translate Key=sABC7E9892806}" Tag="files" Click="AdvancedItem_Click" />
+                                <MenuFlyoutItem Text="{loc:Translate Key=s0E7696009337}" Tag="history" Click="AdvancedItem_Click" />
                             </MenuFlyout>
                         </DropDownButton.Flyout>
                     </DropDownButton>
@@ -441,14 +442,14 @@
 
             <Grid Grid.Row="3">
                 <!-- ======== Overview: the best way to upscale this game, and the alternatives ======== -->
-                <ScrollViewer x:Name="OverviewTab" AutomationProperties.Name="Overview page">
+                <ScrollViewer x:Name="OverviewTab" AutomationProperties.Name="{loc:Translate Key=s9D29F40EFF34}">
                     <StackPanel Padding="24,16,24,24" Spacing="12" MaxWidth="820" HorizontalAlignment="Left">
                         <views:BestOptionView x:Name="BestPanel" Card="{x:Bind ViewModel.Selected, Mode=OneWay}" />
                     </StackPanel>
                 </ScrollViewer>
 
                 <!-- ======== Upscaling: warnings, three choices, everything else under "More options" ======== -->
-                <ScrollViewer x:Name="UpscalingTab" AutomationProperties.Name="Upscaling page" Visibility="Collapsed">
+                <ScrollViewer x:Name="UpscalingTab" AutomationProperties.Name="{loc:Translate Key=s656931FDC1C8}" Visibility="Collapsed">
                     <StackPanel Padding="24,16,24,24" Spacing="12" MaxWidth="820" HorizontalAlignment="Left">
                         <!-- Warnings first -->
                         <InfoBar IsOpen="{x:Bind ViewModel.Selected.HasAntiCheat, Mode=OneWay}" IsClosable="False" Visibility="{x:Bind ViewModel.Selected.HasAntiCheat, Mode=OneWay}"
@@ -460,14 +461,14 @@
                                  Message="Upshift can't tell exactly what it installed here. It can look for OptiScaler's files and remove the ones you choose, nothing else."
                                  Visibility="{x:Bind ViewModel.Selected.RecordDamaged, Mode=OneWay}">
                             <InfoBar.ActionButton>
-                                <Button Content="Remove what Upshift added" Click="RemoveWithoutRecord_Click" IsEnabled="{x:Bind ViewModel.IsIdle, Mode=OneWay}" />
+                                <Button Content="{loc:Translate Key=s2A0EC4691EE0}" Click="RemoveWithoutRecord_Click" IsEnabled="{x:Bind ViewModel.IsIdle, Mode=OneWay}" />
                             </InfoBar.ActionButton>
                         </InfoBar>
                         <InfoBar IsOpen="{x:Bind ViewModel.Selected.NeedsRepair, Mode=OneWay}" IsClosable="False" Severity="Warning"
                                  Visibility="{x:Bind ViewModel.Selected.NeedsRepair, Mode=OneWay}"
                                  Title="Needs repair" Message="{x:Bind ViewModel.Selected.RepairText, Mode=OneWay}">
                             <InfoBar.ActionButton>
-                                <Button Content="Repair" Click="Repair_Click" IsEnabled="{x:Bind ViewModel.IsIdle, Mode=OneWay}"
+                                <Button Content="{loc:Translate Key=s1196B6C538EC}" Click="Repair_Click" IsEnabled="{x:Bind ViewModel.IsIdle, Mode=OneWay}"
                                         ToolTipService.ToolTip="{x:Bind ViewModel.BusyReason, Mode=OneWay}" />
                             </InfoBar.ActionButton>
                             <!-- While another task runs, say why Repair is off -->
@@ -485,19 +486,19 @@
                         <views:OptiScalerOptionsView x:Name="OptionsPanel" Card="{x:Bind ViewModel.Selected, Mode=OneWay}" />
                         <TextBlock Visibility="{x:Bind ViewModel.Selected.IsNotInstalledByUs, Mode=OneWay}" TextWrapping="Wrap"
                                    Foreground="{StaticResource SubtleTextBrush}" Text="{x:Bind ViewModel.Selected.NotInstalledText, Mode=OneWay}" />
-                        <Expander x:Name="MoreOptions" Header="More options" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
-                                  IsExpanded="False" AutomationProperties.Name="More options">
+                        <Expander x:Name="MoreOptions" Header="{loc:Translate Key=sBC79CDFFBAA8}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                                  IsExpanded="False" AutomationProperties.Name="{loc:Translate Key=sBC79CDFFBAA8}">
                             <StackPanel Spacing="16">
                                 <!-- OptiScaler's other options (FPS counter, DLSS model, FSR 4…), built by the options view -->
                                 <ContentControl x:Name="MoreOptionsHost" HorizontalContentAlignment="Stretch" />
                                 <!-- DLSS 5 (Neural Rendering): this card's options, the switch to the DLSS 5 build and its settings -->
                                 <views:Dlss5View x:Name="Dlss5Panel" Card="{x:Bind ViewModel.Selected, Mode=OneWay}" />
                         <!-- "Is it working?": OptiScaler's own log -->
-                        <Border Style="{StaticResource GameCardStyle}" AutomationProperties.Name="Is it working?">
+                        <Border Style="{StaticResource GameCardStyle}" AutomationProperties.Name="{loc:Translate Key=s629E62A5B352}">
                             <StackPanel Spacing="8">
-                                <TextBlock Text="Is it working?" Style="{StaticResource CardTitleStyle}" />
+                                <TextBlock Text="{loc:Translate Key=s629E62A5B352}" Style="{StaticResource CardTitleStyle}" />
                                 <TextBlock Visibility="{x:Bind ViewModel.Selected.IsNotInstalledByUs, Mode=OneWay}" FontSize="13" TextWrapping="Wrap"
-                                           Foreground="{StaticResource SubtleTextBrush}" Text="Upshift checks OptiScaler's own log once OptiScaler is installed." />
+                                           Foreground="{StaticResource SubtleTextBrush}" Text="{loc:Translate Key=s3CE91CBC7085}" />
                                 <StackPanel Spacing="4" Visibility="{x:Bind ViewModel.Selected.IsInstalledByUs, Mode=OneWay}">
                                     <!-- "According to OptiScaler's log: …" and when that run was -->
                                     <TextBlock Text="{x:Bind ViewModel.Selected.LoadStatusText, Mode=OneWay}" TextWrapping="Wrap" IsTextSelectionEnabled="True"
@@ -505,15 +506,15 @@
                                     <TextBlock Text="{x:Bind ViewModel.Selected.LoadStatusDetail, Mode=OneWay}" FontSize="12" TextWrapping="Wrap"
                                                Foreground="{StaticResource SubtleTextBrush}" Visibility="{x:Bind ViewModel.Selected.HasLoadStatusDetail, Mode=OneWay}" />
                                     <StackPanel Orientation="Horizontal" Spacing="10">
-                                        <Button Content="Turn on the check" Click="TurnOnLogCheck_Click" Margin="0,4,0,0"
+                                        <Button Content="{loc:Translate Key=s13C6B02DF4D6}" Click="TurnOnLogCheck_Click" Margin="0,4,0,0"
                                                 Visibility="{x:Bind ViewModel.Selected.CanTurnOnLogCheck, Mode=OneWay}" IsEnabled="{x:Bind ViewModel.IsIdle, Mode=OneWay}" />
-                                        <HyperlinkButton Content="Check again" Click="CheckLogAgain_Click" Padding="0" FontSize="12" />
+                                        <HyperlinkButton Content="{loc:Translate Key=sFB7099AD8E81}" Click="CheckLogAgain_Click" Padding="0" FontSize="12" />
                                     </StackPanel>
                                 </StackPanel>
                             </StackPanel>
                         </Border>
                             <StackPanel Spacing="8">
-                                <TextBlock Text="Upscalers in this game" FontWeight="SemiBold" />
+                                <TextBlock Text="{loc:Translate Key=sE56583678915}" FontWeight="SemiBold" />
                                 <Border CornerRadius="8" Background="{StaticResource CardSurfaceBrush}"
                                         BorderBrush="{StaticResource HairlineBrush}" BorderThickness="1"
                                         Visibility="{x:Bind ViewModel.Selected.Upscalers.HasRows, Mode=OneWay}">
@@ -522,13 +523,13 @@
                                 </Border>
                                 <TextBlock Visibility="{x:Bind ViewModel.Selected.Upscalers.HasNoRows, Mode=OneWay}" TextWrapping="Wrap"
                                            Foreground="{StaticResource SubtleTextBrush}"
-                                           Text="No DLSS, FSR or XeSS found. OptiScaler may still add them."
-                                           ToolTipService.ToolTip="None in the game files or on PCGamingWiki. OptiScaler can still add FSR, XeSS and frame generation to many DirectX 11 and 12 games." />
+                                           Text="{loc:Translate Key=s820827A9F313}"
+                                           ToolTipService.ToolTip="{loc:Translate Key=s571548544DEB}" />
                                 <TextBlock FontSize="12" Foreground="{StaticResource SubtleTextBrush}" TextWrapping="Wrap">
                                     <Hyperlink NavigateUri="{x:Bind ViewModel.Selected.Upscalers.PageUri, Mode=OneWay}"
                                                Foreground="{StaticResource SubtleTextBrush}">Some details from PCGamingWiki</Hyperlink><Run Text="{x:Bind ViewModel.Selected.Upscalers.FooterSuffix, Mode=OneWay}" />
                                 </TextBlock>
-                                <Expander x:Name="FilesExpander" Header="Show files" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                                <Expander x:Name="FilesExpander" Header="{loc:Translate Key=s63442EA91E7E}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
                                           IsExpanded="False"
                                           Visibility="{x:Bind ViewModel.Selected.Upscalers.HasFiles, Mode=OneWay}">
                                     <ItemsControl ItemsSource="{x:Bind ViewModel.Selected.Upscalers.Files, Mode=OneWay}">
@@ -549,21 +550,21 @@
                 </ScrollViewer>
 
                 <!-- ======== Files ======== -->
-                <ScrollViewer x:Name="FilesTab" AutomationProperties.Name="Files page" Visibility="Collapsed">
+                <ScrollViewer x:Name="FilesTab" AutomationProperties.Name="{loc:Translate Key=s8C35C6607D81}" Visibility="Collapsed">
                     <helpers:ColumnsPanel Columns="2" MinColumnWidth="420" Spacing="16" Margin="24,16,24,24">
                         <StackPanel helpers:ColumnsPanel.Column="0" Spacing="16">
                             <!-- What Upshift installed: OptiScaler, with update, undo, the uninstall that explains itself, and the ini -->
                             <Border Style="{StaticResource GameCardStyle}">
                                 <StackPanel Spacing="10">
-                                    <TextBlock Text="What Upshift installed" Style="{StaticResource CardTitleStyle}" />
+                                    <TextBlock Text="{loc:Translate Key=s103509BD1026}" Style="{StaticResource CardTitleStyle}" />
                                     <StackPanel Orientation="Horizontal" Spacing="8" Visibility="{x:Bind ViewModel.Selected.IsInstalledByUs, Mode=OneWay}">
                                         <FontIcon Glyph="&#xE73E;" FontSize="14" Foreground="{StaticResource UpshiftAccentBrush}" VerticalAlignment="Center" />
                                         <TextBlock Text="{x:Bind ViewModel.Selected.InstalledText, Mode=OneWay}" FontWeight="SemiBold" TextWrapping="Wrap" VerticalAlignment="Center" />
                                     </StackPanel>
                                     <TextBlock Visibility="{x:Bind ViewModel.Selected.IsNotInstalledByUs, Mode=OneWay}" TextWrapping="Wrap" FontSize="13"
-                                               Foreground="{StaticResource SubtleTextBrush}" Text="Nothing yet: OptiScaler isn't installed by Upshift in this game." />
+                                               Foreground="{StaticResource SubtleTextBrush}" Text="{loc:Translate Key=s35D7CA29B999}" />
                                     <StackPanel Orientation="Horizontal" Spacing="10">
-                                        <Button Content="Install OptiScaler" Style="{StaticResource AccentButtonStyle}" Click="Install_Click"
+                                        <Button Content="{loc:Translate Key=s70D47761D330}" Style="{StaticResource AccentButtonStyle}" Click="Install_Click"
                                                 Visibility="{x:Bind ViewModel.Selected.ShowInstallButton, Mode=OneWay}"
                                                 IsEnabled="{x:Bind ViewModel.Selected.CanInstall, Mode=OneWay}" />
                                         <Button Content="{x:Bind ViewModel.Selected.UpdateButtonText, Mode=OneWay}" Style="{StaticResource AccentButtonStyle}"
@@ -572,9 +573,9 @@
                                         <Button Content="{x:Bind ViewModel.Selected.UndoText, Mode=OneWay}" Click="Undo_Click"
                                                 Visibility="{x:Bind ViewModel.Selected.CanUndo, Mode=OneWay}"
                                                 IsEnabled="{x:Bind ViewModel.IsIdle, Mode=OneWay}" />
-                                        <Button Content="Uninstall" Click="Uninstall_Click" IsEnabled="{x:Bind ViewModel.IsIdle, Mode=OneWay}"
+                                        <Button Content="{loc:Translate Key=sFE199528850A}" Click="Uninstall_Click" IsEnabled="{x:Bind ViewModel.IsIdle, Mode=OneWay}"
                                                 Visibility="{x:Bind ViewModel.Selected.IsInstalledByUs, Mode=OneWay}" />
-                                        <Button Content="Open OptiScaler.ini" Click="OpenIni_Click" Visibility="{x:Bind ViewModel.Selected.IsInstalledByUs, Mode=OneWay}" />
+                                        <Button Content="{loc:Translate Key=s4F55662BF402}" Click="OpenIni_Click" Visibility="{x:Bind ViewModel.Selected.IsInstalledByUs, Mode=OneWay}" />
                                     </StackPanel>
                                 </StackPanel>
                             </Border>
@@ -582,7 +583,7 @@
                             <!-- The game's folder and main file -->
                             <Border Style="{StaticResource GameCardStyle}">
                                 <StackPanel Spacing="10">
-                                    <TextBlock Text="Game folder" Style="{StaticResource CardTitleStyle}" />
+                                    <TextBlock Text="{loc:Translate Key=s5BA13E9BD4C7}" Style="{StaticResource CardTitleStyle}" />
                                     <TextBlock Text="{x:Bind ViewModel.Selected.TargetText, Mode=OneWay}" FontFamily="Consolas" FontSize="12"
                                                TextWrapping="Wrap" IsTextSelectionEnabled="True" />
                                     <Grid ColumnSpacing="10">
@@ -593,22 +594,22 @@
                                         </Grid.ColumnDefinitions>
                                         <StackPanel Spacing="2" VerticalAlignment="Center">
                                             <TextBlock FontSize="12" Foreground="{StaticResource SubtleTextBrush}">
-                                                <Run Text="Main game file" /><Run Text=" · " /><Run Text="{x:Bind ViewModel.Selected.ExeNote, Mode=OneWay}" />
+                                                <Run Text="{loc:Translate Key=sE0423634BB9F}" /><Run Text=" · " /><Run Text="{x:Bind ViewModel.Selected.ExeNote, Mode=OneWay}" />
                                             </TextBlock>
                                             <TextBlock Text="{x:Bind ViewModel.Selected.ExeText, Mode=OneWay}" FontFamily="Consolas" FontSize="13"
                                                        TextTrimming="CharacterEllipsis" IsTextSelectionEnabled="True" />
                                         </StackPanel>
-                                        <Button Grid.Column="1" Content="Use automatic" Click="UseAutomaticExe_Click" VerticalAlignment="Center"
+                                        <Button Grid.Column="1" Content="{loc:Translate Key=s539CA38B1026}" Click="UseAutomaticExe_Click" VerticalAlignment="Center"
                                                 Visibility="{x:Bind ViewModel.Selected.ExeChosenByUser, Mode=OneWay}"
                                                 IsEnabled="{x:Bind ViewModel.IsIdle, Mode=OneWay}" />
-                                        <Button Grid.Column="2" Content="Change…" Click="ChangeExe_Click" VerticalAlignment="Center"
+                                        <Button Grid.Column="2" Content="{loc:Translate Key=sA6B4705C6883}" Click="ChangeExe_Click" VerticalAlignment="Center"
                                                 IsEnabled="{x:Bind ViewModel.IsIdle, Mode=OneWay}" />
                                     </Grid>
                                     <StackPanel Spacing="6">
-                                        <TextBlock Text="Launch options" FontSize="12" Foreground="{StaticResource SubtleTextBrush}" />
+                                        <TextBlock Text="{loc:Translate Key=s5DFE53882CF1}" FontSize="12" Foreground="{StaticResource SubtleTextBrush}" />
                                         <TextBox x:Name="LaunchOptionsBox" Text="{x:Bind ViewModel.Selected.LaunchOptions, Mode=OneWay}"
                                                  IsEnabled="{x:Bind ViewModel.Selected.TakesLaunchOptions, Mode=OneWay}"
-                                                 PlaceholderText="e.g. -dx12" FontFamily="Consolas" AutomationProperties.Name="Launch options"
+                                                 PlaceholderText="e.g. -dx12" FontFamily="Consolas" AutomationProperties.Name="{loc:Translate Key=s5DFE53882CF1}"
                                                  LostFocus="LaunchOptions_LostFocus" KeyDown="LaunchOptions_KeyDown" />
                                         <TextBlock Text="{x:Bind ViewModel.Selected.LaunchOptionsNote, Mode=OneWay}" FontSize="12" TextWrapping="Wrap"
                                                    Foreground="{StaticResource SubtleTextBrush}" />
@@ -616,14 +617,14 @@
                                     <Button Click="OpenFolder_Click">
                                         <StackPanel Orientation="Horizontal" Spacing="8">
                                             <FontIcon Glyph="&#xE838;" FontSize="14" />
-                                            <TextBlock Text="Open game folder" />
+                                            <TextBlock Text="{loc:Translate Key=s553221725E47}" />
                                         </StackPanel>
                                     </Button>
                                 </StackPanel>
                             </Border>
 
                             <StackPanel Spacing="8" Visibility="{x:Bind ViewModel.Selected.HasMods, Mode=OneWay}">
-                                <TextBlock Text="Already in the game folder" FontWeight="SemiBold" />
+                                <TextBlock Text="{loc:Translate Key=s6FE4CA518E93}" FontWeight="SemiBold" />
                                 <ItemsControl ItemsSource="{x:Bind ViewModel.Selected.Mods, Mode=OneWay}" />
                             </StackPanel>
                         </StackPanel>
@@ -636,10 +637,10 @@
                             <!-- Collapsed by default: the DLSS bar and the Updates page checklist are the main way to update. -->
                             <Expander x:Name="UpscalerFilesExpander" Visibility="{x:Bind ViewModel.Selected.HasUpscalerFiles, Mode=OneWay}" IsExpanded="False"
                                       HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
-                                      AutomationProperties.Name="Upscaler files (advanced)">
+                                      AutomationProperties.Name="{loc:Translate Key=sD9DE8BE15FB6}">
                                 <Expander.Header>
                                     <StackPanel Spacing="2" Padding="0,8">
-                                        <TextBlock Text="Upscaler files (advanced)" FontWeight="SemiBold" />
+                                        <TextBlock Text="{loc:Translate Key=sD9DE8BE15FB6}" FontWeight="SemiBold" />
                                         <TextBlock Text="{x:Bind ViewModel.Selected.UpscalerFilesSummary, Mode=OneWay}" FontSize="12"
                                                    Foreground="{StaticResource SubtleTextBrush}" TextWrapping="Wrap" />
                                     </StackPanel>
@@ -653,7 +654,7 @@
                                              Message="{x:Bind ViewModel.Selected.RestoredText, Mode=OneWay}"
                                              Visibility="{x:Bind ViewModel.Selected.HasRestoredByGame, Mode=OneWay}">
                                         <InfoBar.ActionButton>
-                                            <Button Content="Re-apply" Click="Reapply_Click"
+                                            <Button Content="{loc:Translate Key=s909168517F3E}" Click="Reapply_Click"
                                                     IsEnabled="{x:Bind ViewModel.Selected.CanReapply, Mode=OneWay}" />
                                         </InfoBar.ActionButton>
                                     </InfoBar>
@@ -666,7 +667,7 @@
                                     </Border>
                                     <StackPanel Orientation="Horizontal" Spacing="6" Visibility="{x:Bind ViewModel.Selected.IsAlreadyUpToDate, Mode=OneWay}">
                                         <FontIcon Glyph="&#xE73E;" FontSize="12" Foreground="{StaticResource UpshiftAccentBrush}" VerticalAlignment="Center" />
-                                        <TextBlock Text="Already up to date" FontSize="12" VerticalAlignment="Center" />
+                                        <TextBlock Text="{loc:Translate Key=s69F2E5F98109}" FontSize="12" VerticalAlignment="Center" />
                                     </StackPanel>
                                     <TextBlock Text="{x:Bind ViewModel.Selected.OptiScalerFilesNote, Mode=OneWay}" FontSize="12" TextWrapping="Wrap"
                                                Visibility="{x:Bind ViewModel.Selected.HasOptiScalerFilesNote, Mode=OneWay}" />
@@ -674,16 +675,16 @@
                                                Visibility="{x:Bind ViewModel.Selected.HasBuiltInFsrNote, Mode=OneWay}" />
                                     <TextBlock FontSize="12" Foreground="{StaticResource SubtleTextBrush}" TextWrapping="Wrap"
                                                Visibility="{x:Bind ViewModel.Selected.HasDlssFrameGenFile, Mode=OneWay}"
-                                               Text="nvngx_dlssg.dll (DLSS Frame Generation) isn't updated: it's paired with the game's own Streamline version." />
+                                               Text="{loc:Translate Key=s00081F7327CC}" />
                                     <StackPanel Orientation="Horizontal" Spacing="10">
                                         <Button Content="{x:Bind ViewModel.Selected.UpdateAllText, Mode=OneWay}" Style="{StaticResource AccentButtonStyle}"
                                                 Click="UpdateAllFiles_Click" IsEnabled="{x:Bind ViewModel.IsIdle, Mode=OneWay}"
-                                                Visibility="{x:Bind ViewModel.Selected.CanUpdateAnyFile, Mode=OneWay}" AutomationProperties.Name="Update all" />
-                                        <Button Content="Restore original files" Click="RestoreFiles_Click" IsEnabled="{x:Bind ViewModel.IsIdle, Mode=OneWay}"
+                                                Visibility="{x:Bind ViewModel.Selected.CanUpdateAnyFile, Mode=OneWay}" AutomationProperties.Name="{loc:Translate Key=s95E50255E771}" />
+                                        <Button Content="{loc:Translate Key=s52CA778CAB69}" Click="RestoreFiles_Click" IsEnabled="{x:Bind ViewModel.IsIdle, Mode=OneWay}"
                                                 Visibility="{x:Bind ViewModel.Selected.CanRestoreFiles, Mode=OneWay}" />
                                     </StackPanel>
                                     <TextBlock FontSize="12" Foreground="{StaticResource SubtleTextBrush}" TextWrapping="Wrap"
-                                               Text="Newer files come straight from NVIDIA's, AMD's and Intel's GitHub pages and must carry their digital signature. Only files the game already has are replaced, and each original is backed up in the game's .upshift folder first." />
+                                               Text="{loc:Translate Key=s8A7D1F4F6A87}" />
                                 </StackPanel>
                             </Expander>
                         </StackPanel>
@@ -691,7 +692,7 @@
                 </ScrollViewer>
 
                 <!-- ======== Performance ======== -->
-                <ScrollViewer x:Name="PerformanceTab" AutomationProperties.Name="Performance page" Visibility="Collapsed">
+                <ScrollViewer x:Name="PerformanceTab" AutomationProperties.Name="{loc:Translate Key=s9969913C7EBB}" Visibility="Collapsed">
                     <helpers:ColumnsPanel x:Name="PerformanceColumns" Columns="2" MinColumnWidth="460" Spacing="16" Margin="24,16,24,24">
                         <!-- Measure performance: PresentMon, results, bottleneck details, comparison, sharing -->
                         <views:MeasureView x:Name="MeasurePanel" helpers:ColumnsPanel.Column="0" Card="{x:Bind ViewModel.Selected, Mode=OneWay}" />
@@ -701,7 +702,7 @@
                 </ScrollViewer>
 
                 <!-- ======== History ======== -->
-                <ScrollViewer x:Name="HistoryTab" AutomationProperties.Name="History page" Visibility="Collapsed">
+                <ScrollViewer x:Name="HistoryTab" AutomationProperties.Name="{loc:Translate Key=s520FD0D245C8}" Visibility="Collapsed">
                     <StackPanel Padding="24,16,24,24" Spacing="12" MaxWidth="1100" HorizontalAlignment="Left">
                         <Grid ColumnSpacing="12">
                             <Grid.ColumnDefinitions>
@@ -709,22 +710,22 @@
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
                             <StackPanel Spacing="2">
-                                <TextBlock Text="Changes Upshift made to this game" FontWeight="SemiBold" FontSize="16" />
+                                <TextBlock Text="{loc:Translate Key=s89A9E87BBE9D}" FontWeight="SemiBold" FontSize="16" />
                                 <TextBlock Text="{x:Bind ViewModel.Selected.ChangesSummary, Mode=OneWay}" FontSize="12"
                                            Foreground="{StaticResource SubtleTextBrush}" />
                             </StackPanel>
-                            <Button Grid.Column="1" Click="ReportGameProblem_Click" AutomationProperties.Name="Report a problem with this game" VerticalAlignment="Center">
+                            <Button Grid.Column="1" Click="ReportGameProblem_Click" AutomationProperties.Name="{loc:Translate Key=s0B0B7C0E3162}" VerticalAlignment="Center">
                                 <StackPanel Orientation="Horizontal" Spacing="8">
                                     <FontIcon Glyph="&#xEBE8;" FontSize="14" />
-                                    <TextBlock Text="Report a problem with this game" />
+                                    <TextBlock Text="{loc:Translate Key=s0B0B7C0E3162}" />
                                 </StackPanel>
                             </Button>
                         </Grid>
                         <TextBlock Visibility="{x:Bind ViewModel.Selected.HasNoChanges, Mode=OneWay}" Foreground="{StaticResource SubtleTextBrush}"
-                                   Text="Upshift hasn't changed anything in this game's folder." />
+                                   Text="{loc:Translate Key=s213B06040C6C}" />
                         <!-- Everything Upshift has changed in this game folder right now, with dates -->
                         <Border CornerRadius="8" Background="{StaticResource CardSurfaceBrush}" Visibility="{x:Bind ViewModel.Selected.HasChanges, Mode=OneWay}"
-                                BorderBrush="{StaticResource HairlineBrush}" BorderThickness="1" AutomationProperties.Name="Changes Upshift made to this game">
+                                BorderBrush="{StaticResource HairlineBrush}" BorderThickness="1" AutomationProperties.Name="{loc:Translate Key=s89A9E87BBE9D}">
                             <ItemsControl ItemsSource="{x:Bind ViewModel.Selected.Changes, Mode=OneWay}">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate x:DataType="vm:ChangeViewModel">

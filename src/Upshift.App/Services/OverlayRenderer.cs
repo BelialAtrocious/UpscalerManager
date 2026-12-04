@@ -98,7 +98,7 @@ public static class OverlayRenderer
         // Header.
         if (draw)
         {
-            Spaced(dc, fonts.Caps, Grey, left, y, result ? "UPSHIFT · RESULT" : "UPSHIFT · MEASURE", S(1));
+            Spaced(dc, fonts.Caps, Grey, left, y, result ? "UM · RESULT" : "UM · MEASURE", S(1));
             var state = f.Phase switch { OverlayPhase.Ready => "READY", OverlayPhase.Recording => "RECORDING", _ => "SAVED" };
             var w = SpacedWidth(dc, fonts.CapsBold, state, S(1));
             Spaced(dc, fonts.CapsBold, White, right - w, y, state, S(1));

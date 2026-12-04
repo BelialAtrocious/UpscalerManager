@@ -115,6 +115,9 @@ public static partial class OptiScalerInstaller
         if (!isSwitch && manifest.Version == plan.Version && manifest.ComponentId == plan.ComponentId)
             return Refuse(log, $"OptiScaler {plan.Version} is already installed here.");
         if (!File.Exists(Path.Combine(source, "OptiScaler.dll"))) return Refuse(log, "The downloaded OptiScaler is missing OptiScaler.dll.");
+        if (manifest.CommunityFsr4 is not null && (!File.Exists(Path.Combine(source, IniName))
+            || !UserFiles.CommunityFsr4.SupportsCustomProvider(source, new InstallManifest { ProxyName = "OptiScaler.dll" }, IniFile.Load(Path.Combine(source, IniName)))))
+            return Refuse(log, "Turn off the community FSR provider before switching to an OptiScaler build without its custom provider loader.");
 
         var oldManifestJson = JsonSerializer.Serialize(manifest, Json);
         var undoRelative = Path.Combine(StateFolder, (isSwitch ? "switch" : "undo") + DateTime.Now.ToString("yyyyMMdd-HHmmss"));
@@ -137,7 +140,8 @@ public static partial class OptiScalerInstaller
             ? new HashSet<string>(StringComparer.OrdinalIgnoreCase)
             : oldSource is not null
             ? FilesToCopy(oldSource, proxy).Select(f => f.Relative).ToHashSet(StringComparer.OrdinalIgnoreCase)
-            : AllEntries(manifest).Select(f => f.Path).Where(p => !IsUserFile(p) && manifest.Anr?.Files.Contains(p, StringComparer.OrdinalIgnoreCase) != true)
+            : AllEntries(manifest).Select(f => f.Path).Where(p => !IsUserFile(p) && !UserFiles.CommunityFsr4.IsProviderPath(p)
+                && manifest.Anr?.Files.Contains(p, StringComparer.OrdinalIgnoreCase) != true)
                 .ToHashSet(StringComparer.OrdinalIgnoreCase);
 
         var iniPath = Path.Combine(target, IniName);
@@ -277,6 +281,9 @@ public static partial class OptiScalerInstaller
             if (installedIni is not null && File.Exists(iniPath))
             {
                 MergeIni(iniPath, installedIni, oldSource is null ? null : Path.Combine(oldSource, IniName), manifest, record, log);
+                if (manifest.CommunityFsr4 is { } provider
+                    && !string.Equals(UserFiles.CommunityFsr4.ProviderPath(target, IniFile.Load(iniPath)), provider.Path, StringComparison.OrdinalIgnoreCase))
+                    throw new IOException("Turn off the community FSR provider before updating to a build with a different DLL folder layout.");
                 if (manifest.Added.FirstOrDefault(f => IsIni(f.Path)) is { } iniEntry)
                 {
                     if (iniWasOurs) Stamp(iniEntry, iniPath, Sha256(iniPath));
@@ -363,7 +370,9 @@ public static partial class OptiScalerInstaller
                 if (wasChanged is not null && !manifest.IniChanges.Any(c => c.Section == section && c.Key == key))
                     manifest.IniChanges.Add(new IniChange { Section = section, Key = key, Original = defaults.Get(section, key), Current = value, ChangedUtc = wasChanged.ChangedUtc });
             }
-            if (!defaults.Has(section, key))
+            var customIndex = manifest.CommunityFsr4 is not null && section.Equals(UserFiles.CommunityFsr4.ProviderName, StringComparison.OrdinalIgnoreCase)
+                && key.Equals("UpscalerIndex", StringComparison.OrdinalIgnoreCase);
+            if (!defaults.Has(section, key) && !customIndex)
             {
                 record.DroppedIniOptions.Add($"[{section}] {key}");
                 continue;
@@ -385,7 +394,8 @@ public static partial class OptiScalerInstaller
         // The app's record of its own changes now measures against the new defaults.
         foreach (var change in manifest.IniChanges.ToList())
         {
-            if (!defaults.Has(change.Section, change.Key))
+            if (!defaults.Has(change.Section, change.Key) && !(manifest.CommunityFsr4 is not null
+                && change.Section.Equals(UserFiles.CommunityFsr4.ProviderName, StringComparison.OrdinalIgnoreCase) && change.Key.Equals("UpscalerIndex", StringComparison.OrdinalIgnoreCase)))
             {
                 manifest.IniChanges.Remove(change);
                 continue;
@@ -641,6 +651,11 @@ public static partial class OptiScalerInstaller
                     // Supplied by the user through the options; it has to be added again from there.
                     if (!exists)
                     {
+                        if (manifest.CommunityFsr4?.Path.Equals(file.Path, StringComparison.OrdinalIgnoreCase) == true)
+                        {
+                            notes.Add($"{file.Path} is missing; apply the imported community model again");
+                            continue;
+                        }
                         manifest.Added.Remove(file);
                         manifest.Replaced.Remove(file);
                         notes.Add($"{file.Path} is missing; add it again from the options");
@@ -688,7 +703,7 @@ public static partial class OptiScalerInstaller
                 if (IsIni(file.Path) && manifest.IniChanges.Count > 0)
                 {
                     var ini = IniFile.Load(path);
-                    foreach (var change in manifest.IniChanges.Where(c => c.Current is not null && ini.Has(c.Section, c.Key)))
+                    foreach (var change in manifest.IniChanges.Where(c => c.Current is not null && (ini.Has(c.Section, c.Key) || IsAddableIniKey(c.Section, c.Key))))
                         ini.Set(change.Section, change.Key, change.Current!);
                     ini.Save(path);
                 }

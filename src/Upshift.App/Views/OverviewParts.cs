@@ -40,7 +40,7 @@ public abstract class CardPart : UserControl
     {
         // Subtle notes follow the one-short-line rule (longer text goes into a tooltip).
         if (subtle) return Helpers.Hints.Note(text, size);
-        var block = new TextBlock { Text = text, FontSize = size, TextWrapping = TextWrapping.Wrap, FontWeight = bold ? FontWeights.SemiBold : FontWeights.Normal };
+        var block = new TextBlock { Text = L.T(text), FontSize = size, TextWrapping = TextWrapping.Wrap, FontWeight = bold ? FontWeights.SemiBold : FontWeights.Normal };
         if (subtle) block.Foreground = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["SubtleTextBrush"];
         return block;
     }
@@ -77,7 +77,7 @@ public sealed class GameNoticesView : CardPart
             if (card.Info.Source == GameSourceKind.BattleNet && !card.HasAntiCheat)
                 panel.Children.Add(new InfoBar
                 {
-                    IsOpen = true, IsClosable = false, Severity = InfoBarSeverity.Warning, Title = "Battle.net game",
+                    IsOpen = true, IsClosable = false, Severity = InfoBarSeverity.Warning, Title = L.T("Battle.net game"),
                     Message = BattleNetText
                 });
         }
@@ -90,7 +90,7 @@ public sealed class GameNoticesView : CardPart
         var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6 };
         row.Children.Add(new FontIcon { Glyph = "", FontSize = 12, Foreground = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["UpshiftAccentBrush"] });
         row.Children.Add(Text("REFramework found in the game folder.", 13));
-        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(row, "REFramework found");
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(row, L.T("REFramework found"));
         return row;
     }
 
@@ -113,15 +113,15 @@ public sealed class GameNoticesView : CardPart
                                "Upshift never downloads or installs REFramework.", 12, subtle: true));
 
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
-        var get = new Button { Content = "Get REFramework" };
+        var get = new Button { Content = L.T("Get REFramework") };
         get.Click += async (_, _) => await Windows.System.Launcher.LaunchUriAsync(new Uri(ReEngineGames.DownloadPage));
-        var again = new Button { Content = "Check again" };
+        var again = new Button { Content = L.T("Check again") };
         again.Click += (_, _) => Rebuild();
         buttons.Children.Add(get);
         buttons.Children.Add(again);
         if (installed && RemoveOptiScaler is { } remove)
         {
-            var removeButton = new Button { Content = "Remove OptiScaler" };
+            var removeButton = new Button { Content = L.T("Remove OptiScaler") };
             removeButton.Click += async (_, _) => { await remove(); Rebuild(); };
             buttons.Children.Add(removeButton);
         }
@@ -130,9 +130,9 @@ public sealed class GameNoticesView : CardPart
         var bar = new InfoBar
         {
             IsOpen = true, IsClosable = false, Severity = warning == ReFrameworkWarning.Confirmed ? InfoBarSeverity.Warning : InfoBarSeverity.Informational,
-            Title = "REFramework isn't installed", Content = body
+            Title = L.T("REFramework isn't installed"), Content = body
         };
-        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(bar, "REFramework notice");
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(bar, L.T("REFramework notice"));
         return bar;
     }
 }
@@ -188,7 +188,7 @@ public sealed class UserFilesSummaryView : CardPart
                                   (used ? " · used by this game" : ""), 12, subtle: true));
             panel.Children.Add(row);
         }
-        var open = new Button { Content = "Add or change in Settings" };
+        var open = new Button { Content = L.T("Add or change in Settings") };
         open.Click += (_, _) => { SettingsPage.RequestedCategory = "files"; (App.MainAppWindow as MainWindow)?.ShowPage("settings"); };
         panel.Children.Add(open);
         Content = new Border

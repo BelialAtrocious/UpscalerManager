@@ -22,7 +22,7 @@ param(
     # When given (e.g. "v1.0.0"), it must match the version, or nothing is built.
     [string]$Tag = "",
     # Local testing only: a different package id (e.g. "Upshift.App.Test"), so the test installer goes into
-    # %LocalAppData%\<id> and leaves an installed Upshift alone. Never used for a release.
+    # %LocalAppData%\<id> and leaves the regular local-fork install alone. Never used for a release.
     [string]$TestPackId = "",
     # Numbered test builds of the next release (e.g. 2 gives "1.3.0-test.2"): each installs over the one before, and the
     # release itself ("1.3.0") installs over all of them, because a pre-release sorts below its release. The notes are
@@ -35,16 +35,18 @@ Set-StrictMode -Version Latest
 
 # Must match AppLocations.PackageId in src/Upshift.Core/Services/AppLocations.cs. It decides the install folder
 # (%LocalAppData%\Upshift.App), which must never be the data folder (%LocalAppData%\Upshift).
-$packId = 'Upshift.App'
-$packTitle = 'Upshift'
+$packId = 'UpscalerManager.App'
+$packTitle = 'Upscaler Manager'
+$mainExe = 'UpscalerManager.exe'
+$icon = 'src/Upshift.App/Assets/UpscalerManager.ico'
 $shortcuts = 'Desktop,StartMenuRoot'
 if ($TestPackId) {
     if ($Tag) { throw "-TestPackId is for local testing only and can't be used with -Tag." }
-    if ($TestPackId -notmatch '^Upshift\.App\.[A-Za-z0-9]+$') { throw "-TestPackId must look like 'Upshift.App.Test' (never 'Upshift', the data folder)." }
+    if ($TestPackId -notmatch '^UpscalerManager\.App\.[A-Za-z0-9]+$') { throw "-TestPackId must look like 'UpscalerManager.App.Test'." }
     $packId = $TestPackId
     # A test install must never touch the real install's Start menu shortcut ("Upshift.lnk"): it gets its own name and
     # no shortcuts at all. (On 2026-10-03 a test install replaced the user's shortcut, which then showed a blank icon.)
-    $packTitle = 'Upshift (test build)'
+    $packTitle = 'Upscaler Manager (test build)'
     $shortcuts = 'None'
 }
 
@@ -79,6 +81,10 @@ try {
     $OutDir = [IO.Path]::GetFullPath([IO.Path]::Combine($root, $OutDir))
     $PublishDir = [IO.Path]::GetFullPath([IO.Path]::Combine($root, $PublishDir))
     $utf8 = New-Object Text.UTF8Encoding $false
+    $identity = [IO.File]::ReadAllText((Join-Path $root 'src/Upshift.Core/Services/AppIdentity.cs'))
+    if (!$identity.Contains('"UpscalerManager.App"') -or !$identity.Contains('"UpscalerManager.exe"')) {
+        throw 'Packaging identity must match AppIdentity.cs.'
+    }
 
     # ---- Version (Directory.Build.props) and tag ----
     $version = (dotnet msbuild src/Upshift.App/Upshift.App.csproj -nologo -getProperty:Version -p:Platform=x64 | Out-String).Trim()
@@ -98,7 +104,7 @@ try {
         $notesVersion = $Matches[1]
     }
     elseif ($version -match '-') {
-        if (-not $TestBuild) { throw "Only x.y.z and x.y.z-beta.N versions can be released (got '$version')." }
+        if (-not $TestBuild -and $version -notmatch '^\d+\.\d+\.\d+-local\.\d+$') { throw "Expected x.y.z, x.y.z-beta.N or x.y.z-local.N (got '$version')." }
     }
     if ($TestBuild -ne 0) {
         if ($Tag) { throw "-TestBuild is for test installers only and can't be used with -Tag." }
@@ -108,7 +114,7 @@ try {
         # in the beta channel, so the next beta replaces them. Before any beta: x.y.z-test.N, below x.y.z.
         $version = if ($isBeta) { "$version.test.$TestBuild" } else { "$version-test.$TestBuild" }
     }
-    Write-Host "Upshift $version"
+    Write-Host "$packTitle $version"
 
     # ---- Release notes (CHANGELOG.md) ----
     $changelog = [IO.File]::ReadAllText((Join-Path $root 'CHANGELOG.md'), $utf8)
@@ -132,40 +138,47 @@ try {
     [IO.File]::WriteAllText($notes, $notesText + "`n", $utf8)
 
     # ---- Publish Release x64, self-contained ----
-    if (Test-Path $PublishDir) { Remove-Item -Recurse -Force $PublishDir }
+    if ((Test-Path $PublishDir) -and (Get-ChildItem $PublishDir -Force | Select-Object -First 1)) {
+        throw 'PublishDir is not empty. Choose a new output directory to avoid mixing builds.'
+    }
     Invoke-Checked 'dotnet publish' {
         dotnet publish src/Upshift.App/Upshift.App.csproj -nologo -c Release -p:Platform=x64 -r win-x64 --self-contained -o $PublishDir "-p:Version=$version"
     }
     # The exe carries the icon (Explorer, the taskbar fallback); the window loads Assets\Upshift.ico next to it.
-    Assert-ExeIcon (Join-Path $PublishDir 'Upshift.exe') 'published Upshift.exe'
-    Assert-File (Join-Path $PublishDir 'Assets\Upshift.ico') 'published Assets\Upshift.ico'
+    Assert-ExeIcon (Join-Path $PublishDir $mainExe) "published $mainExe"
+    Assert-File (Join-Path $PublishDir 'Assets\UpscalerManager.ico') 'published local-fork icon'
+    Assert-File (Join-Path $PublishDir 'UpscalerManager.pri') 'published XAML resources'
+    Copy-Item LICENSE,README.zh-CN.md,LOCAL-VALIDATION.md -Destination $PublishDir
+    New-Item -ItemType Directory -Force (Join-Path $PublishDir 'docs') | Out-Null
+    Copy-Item docs/CUSTOMIZATION-GUIDE.zh-CN.md -Destination (Join-Path $PublishDir 'docs')
+    Copy-Item docs/CYBOMAN-PROVIDER.zh-CN.md -Destination (Join-Path $PublishDir 'docs')
 
     # ---- Pack with Velopack ----
     Invoke-Checked 'dotnet tool restore' { dotnet tool restore }
     Invoke-Checked 'vpk pack' {
-        dotnet vpk pack --packId $packId --packVersion $version --packDir $PublishDir --mainExe Upshift.exe `
-            --packTitle $packTitle --packAuthors PCVGS --icon src/Upshift.App/Assets/Upshift.ico `
+        dotnet vpk pack --packId $packId --packVersion $version --packDir $PublishDir --mainExe $mainExe `
+            --packTitle $packTitle --packAuthors 'Upscaler Manager contributors' --icon $icon `
             --releaseNotes $notes --shortcuts $shortcuts --runtime win-x64 --channel $channel --outputDir $OutDir
     }
 
     # Friendlier names for the two files people download. The update feed doesn't refer to either.
-    Move-Item -Force (Join-Path $OutDir "$packId-$channel-Setup.exe") (Join-Path $OutDir 'Upshift-Setup-x64.exe')
-    Move-Item -Force (Join-Path $OutDir "$packId-$channel-Portable.zip") (Join-Path $OutDir 'Upshift-Portable-x64.zip')
+    Move-Item -Force (Join-Path $OutDir "$packId-$channel-Setup.exe") (Join-Path $OutDir 'UpscalerManager-Setup-x64.exe')
+    Move-Item -Force (Join-Path $OutDir "$packId-$channel-Portable.zip") (Join-Path $OutDir 'UpscalerManager-Portable-x64.zip')
 
     # The installer and both exes in the portable zip (Velopack's launcher and the app) have the icon, and the zip and
     # the update package carry Assets\Upshift.ico for the window.
-    Assert-ExeIcon (Join-Path $OutDir 'Upshift-Setup-x64.exe') 'Upshift-Setup-x64.exe'
+    Assert-ExeIcon (Join-Path $OutDir 'UpscalerManager-Setup-x64.exe') 'UpscalerManager-Setup-x64.exe'
     Add-Type -AssemblyName System.IO.Compression.FileSystem
-    $unzip = Join-Path ([IO.Path]::GetTempPath()) ("upshift-iconcheck-" + [Guid]::NewGuid().ToString('N'))
+    $unzip = Join-Path $OutDir ('.package-check-' + [Guid]::NewGuid().ToString('N'))
     try {
-        [IO.Compression.ZipFile]::ExtractToDirectory((Join-Path $OutDir 'Upshift-Portable-x64.zip'), $unzip)
+        [IO.Compression.ZipFile]::ExtractToDirectory((Join-Path $OutDir 'UpscalerManager-Portable-x64.zip'), $unzip)
         # Velopack names the portable launcher after the title (Upshift.exe for a release).
         Assert-ExeIcon (Join-Path $unzip "$packTitle.exe") "portable zip: $packTitle.exe (launcher)"
-        Assert-ExeIcon (Join-Path $unzip 'current\Upshift.exe') 'portable zip: current\Upshift.exe'
-        Assert-File (Join-Path $unzip 'current\Assets\Upshift.ico') 'portable zip: current\Assets\Upshift.ico'
+        Assert-ExeIcon (Join-Path $unzip "current\$mainExe") "portable zip: current\$mainExe"
+        Assert-File (Join-Path $unzip 'current\Assets\UpscalerManager.ico') 'portable zip: local-fork icon'
     }
     finally {
-        if (Test-Path $unzip) { Remove-Item -Recurse -Force $unzip }
+        # Keep the extracted verification copy under the ignored release output for review.
     }
     # Velopack adds the channel to the name outside the default one: Upshift.App-1.3.0-beta.1-beta-full.nupkg.
     $nupkgName = if ($channel -eq 'win') { "$packId-$version-full.nupkg" } else { "$packId-$version-$channel-full.nupkg" }
@@ -173,15 +186,15 @@ try {
     if (-not $nupkg) { throw "Icon check: $nupkgName is missing." }
     $zip = [IO.Compression.ZipFile]::OpenRead($nupkg.FullName)
     try {
-        if (-not ($zip.Entries | Where-Object { $_.FullName -match '(^|/)Assets/Upshift\.ico$' })) { throw "Icon check: Assets/Upshift.ico is missing from $($nupkg.Name)." }
-        Write-Host "  icon ok: $($nupkg.Name) has Assets/Upshift.ico"
+        if (-not ($zip.Entries | Where-Object { $_.FullName -match '(^|/)Assets/UpscalerManager\.ico$' })) { throw "Icon check: fork icon is missing from $($nupkg.Name)." }
+        Write-Host "  icon ok: $($nupkg.Name) has the local-fork icon"
     }
     finally { $zip.Dispose() }
 
     # ---- The download files' SHA-256, at the end of the release notes (the notes inside the update package are
     # written before these files exist, so only the GitHub release shows them) ----
     $sums = @('', '### SHA-256', '')
-    foreach ($file in 'Upshift-Setup-x64.exe', 'Upshift-Portable-x64.zip') {
+    foreach ($file in 'UpscalerManager-Setup-x64.exe', 'UpscalerManager-Portable-x64.zip') {
         $hash = (Get-FileHash (Join-Path $OutDir $file) -Algorithm SHA256).Hash.ToLowerInvariant()
         $sums += "- ``$file``: ``$hash``"
     }

@@ -74,7 +74,7 @@ public sealed class SuggestionsView : UserControl
             foreach (var item in all ? s.Items : s.Items.Take(3)) body.Children.Add(ItemRow(card, s, item));
             if (s.Items.Count > 3)
             {
-                var toggle = new HyperlinkButton { Content = all ? "Show less" : $"Show all ({s.Items.Count})", Padding = new Thickness(0), FontSize = 12 };
+                var toggle = new HyperlinkButton { Content = all ? L.T("Show less") : $"Show all ({s.Items.Count})", Padding = new Thickness(0), FontSize = 12 };
                 toggle.Click += (_, _) =>
                 {
                     Helpers.Sections.Set("game.suggestions", !all);
@@ -98,12 +98,12 @@ public sealed class SuggestionsView : UserControl
         else if (s.FromWiki)
         {
             text.Inlines.Add(new Run { Text = $"From the OptiScaler wiki entry \"{s.MatchedName}\" · " });
-            text.Inlines.Add(new Run { Text = s.LastTested is null ? "No tested version given" : $"Last tested with OptiScaler {s.LastTested}" });
+            text.Inlines.Add(new Run { Text = s.LastTested is null ? L.T("No tested version given") : $"Last tested with OptiScaler {s.LastTested}" });
             text.Inlines.Add(new Run { Text = " · " });
             if (s.WebUrl is { } url && Uri.TryCreate(url, UriKind.Absolute, out var uri))
             {
                 var link = new Hyperlink { NavigateUri = uri };
-                link.Inlines.Add(new Run { Text = s.Page is null ? "Open the Compatibility List" : "Open the wiki page" });
+                link.Inlines.Add(new Run { Text = s.Page is null ? L.T("Open the Compatibility List") : L.T("Open the wiki page") });
                 text.Inlines.Add(link);
                 text.Inlines.Add(new Run { Text = " · " });
             }
@@ -114,7 +114,7 @@ public sealed class SuggestionsView : UserControl
         }
 
         var wrong = new Hyperlink();
-        wrong.Inlines.Add(new Run { Text = off ? "Turn suggestions back on" : s.FromWiki ? "Wrong game?" : "Pick a wiki entry" });
+        wrong.Inlines.Add(new Run { Text = off ? L.T("Turn suggestions back on") : s.FromWiki ? L.T("Wrong game?") : L.T("Pick a wiki entry") });
         wrong.Click += async (_, _) => await PickEntryAsync(card, off);
         text.Inlines.Add(wrong);
         return text;
@@ -171,7 +171,7 @@ public sealed class SuggestionsView : UserControl
                         Detail($"The next install will use {item.ProxyName}.");
                     else
                     {
-                        action = new Button { Content = "Use for next install" };
+                        action = new Button { Content = L.T("Use for next install") };
                         action.Click += (_, _) =>
                         {
                             AppServices.InstallPrefs.SetProxy(card.Info.Id, item.ProxyName);
@@ -189,7 +189,7 @@ public sealed class SuggestionsView : UserControl
                 else if (IsFrameGenActive(card, mode)) Detail("In use.");
                 else
                 {
-                    action = new Button { Content = "Apply" };
+                    action = new Button { Content = L.T("Apply") };
                     action.Click += async (_, _) => await ConfigureAsync(card, OptiScalerOptions.FrameGenSettings(mode));
                 }
                 if (mode?.Note is { } note) Detail(note);
@@ -201,7 +201,7 @@ public sealed class SuggestionsView : UserControl
                     Detail("In the game's launch options; used when you press Play.");
                 else
                 {
-                    action = new Button { Content = "Apply" };
+                    action = new Button { Content = L.T("Apply") };
                     action.Click += (_, _) =>
                     {
                         Library?.AddLaunchOption(card, option);
@@ -214,13 +214,13 @@ public sealed class SuggestionsView : UserControl
             case SuggestionKind.LaunchOption:
                 Detail($"Launch option: {item.LaunchOption}");
                 Detail(card.LaunchOptionsNote);
-                action = new Button { Content = "Copy" };
+                action = new Button { Content = L.T("Copy") };
                 action.Click += (_, _) =>
                 {
                     var package = new DataPackage();
                     package.SetText(item.LaunchOption);
                     Clipboard.SetContent(package);
-                    action.Content = "Copied";
+                    action.Content = L.T("Copied");
                 };
                 break;
 
@@ -230,7 +230,7 @@ public sealed class SuggestionsView : UserControl
                 else if (IniValue(card, ini) == ini.Value) Detail("Applied.");
                 else
                 {
-                    action = new Button { Content = "Apply" };
+                    action = new Button { Content = L.T("Apply") };
                     action.Click += async (_, _) => await ConfigureAsync(card, new[] { ini });
                 }
                 break;
@@ -274,10 +274,10 @@ public sealed class SuggestionsView : UserControl
             Content = new TextBlock
             {
                 TextWrapping = TextWrapping.Wrap,
-                Text = "OptiScaler is removed (its settings go back to the defaults) and installed again under the new name."
+                Text = L.T("OptiScaler is removed (its settings go back to the defaults) and installed again under the new name.")
             },
-            PrimaryButtonText = "Reinstall",
-            CloseButtonText = "Cancel",
+            PrimaryButtonText = L.T("Reinstall"),
+            CloseButtonText = L.T("Cancel"),
             DefaultButton = ContentDialogButton.Close,
             XamlRoot = XamlRoot
         };
@@ -311,7 +311,7 @@ public sealed class SuggestionsView : UserControl
         const string automatic = "(Match automatically)";
         var entries = AppServices.Suggestions.Entries.Select(e => e.Name).OrderBy(n => n, StringComparer.CurrentCultureIgnoreCase).ToList();
         var list = new ListView { Height = 320, SelectionMode = ListViewSelectionMode.Single };
-        var search = new TextBox { PlaceholderText = "Search the OptiScaler wiki's list", Text = WikiMatcher.Key(card.Name).Split(' ').FirstOrDefault() ?? "" };
+        var search = new TextBox { PlaceholderText = L.T("Search the OptiScaler wiki's list"), Text = WikiMatcher.Key(card.Name).Split(' ').FirstOrDefault() ?? "" };
 
         void Filter()
         {
@@ -327,9 +327,9 @@ public sealed class SuggestionsView : UserControl
         {
             Title = $"Which wiki entry is {card.Name}?",
             Content = new StackPanel { Spacing = 10, MinWidth = 420, Children = { search, list } },
-            PrimaryButtonText = "Use this entry",
-            SecondaryButtonText = "Turn off suggestions",
-            CloseButtonText = "Cancel",
+            PrimaryButtonText = L.T("Use this entry"),
+            SecondaryButtonText = L.T("Turn off suggestions"),
+            CloseButtonText = L.T("Cancel"),
             DefaultButton = ContentDialogButton.Primary,
             XamlRoot = XamlRoot
         };
@@ -352,9 +352,9 @@ public sealed class SuggestionsView : UserControl
         if (ShowDialog is null) return;
         await ShowDialog(new ContentDialog
         {
-            Title = title,
-            Content = new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap, IsTextSelectionEnabled = true },
-            CloseButtonText = "OK",
+            Title = L.T(title),
+            Content = new TextBlock { Text = L.T(text), TextWrapping = TextWrapping.Wrap, IsTextSelectionEnabled = true },
+            CloseButtonText = L.T("OK"),
             XamlRoot = XamlRoot
         });
     }

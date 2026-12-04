@@ -3,6 +3,7 @@
     x:Class="Upshift.App.Views.SettingsPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:loc="using:Upshift.App.Helpers"
     xmlns:hw="using:Upshift.Core.Hardware"
     xmlns:views="using:Upshift.App.Views"
     xmlns:h="using:Upshift.App.Helpers"
@@ -20,50 +21,60 @@
         </Grid.RowDefinitions>
 
         <StackPanel x:Name="NavHeader" Spacing="12">
-            <TextBlock Text="Settings" FontSize="26" FontWeight="SemiBold" />
-            <AutoSuggestBox x:Name="SettingsSearch" PlaceholderText="Find a setting" QueryIcon="Find" MinWidth="200"
+            <TextBlock Text="{loc:Translate Key=s74A883A037BC}" FontSize="26" FontWeight="SemiBold" />
+            <AutoSuggestBox x:Name="SettingsSearch" PlaceholderText="{loc:Translate Key=s556E14934A4A}" QueryIcon="Find" MinWidth="200" VerticalAlignment="Center"
                             TextChanged="Search_TextChanged" SuggestionChosen="Search_SuggestionChosen" QuerySubmitted="Search_QuerySubmitted"
-                            AutomationProperties.Name="Find a setting" />
+                            AutomationProperties.Name="{loc:Translate Key=s556E14934A4A}" />
         </StackPanel>
         <ListView x:Name="CategoryList" Grid.Row="1" SelectionMode="Single" SelectionChanged="CategoryList_SelectionChanged"
-                  AutomationProperties.Name="Settings categories" />
-        <SelectorBar x:Name="CategoryTabs" Grid.Row="0" Grid.Column="1" Visibility="Collapsed" VerticalAlignment="Bottom"
-                     SelectionChanged="CategoryTabs_SelectionChanged" AutomationProperties.Name="Settings categories" />
+                  AutomationProperties.Name="{loc:Translate Key=sB9ED95822F83}" />
+        <ScrollViewer x:Name="CategoryTabsScroller" Grid.Row="0" Grid.Column="1" Visibility="Collapsed" VerticalAlignment="Bottom"
+                      HorizontalScrollMode="Enabled" HorizontalScrollBarVisibility="Auto" VerticalScrollMode="Disabled" VerticalScrollBarVisibility="Disabled">
+            <SelectorBar x:Name="CategoryTabs" SelectionChanged="CategoryTabs_SelectionChanged" AutomationProperties.Name="{loc:Translate Key=sB9ED95822F83}" />
+        </ScrollViewer>
 
         <ScrollViewer x:Name="PageScroller" Grid.Row="1" Grid.Column="1" Padding="0,0,16,0">
-            <Grid MaxWidth="900" HorizontalAlignment="Left" Padding="0,0,0,40">
+            <Grid MaxWidth="900" HorizontalAlignment="Stretch" Padding="0,0,0,40">
 
                 <!-- General -->
                 <StackPanel x:Name="GeneralPanel" Tag="general" Spacing="6">
-                    <TextBlock Text="General" Style="{StaticResource SubtitleTextBlockStyle}" Margin="0,0,0,6" />
-                    <h:SettingsCard Header="Check for updates automatically" Description="Upshift and its components, at start-up and every 6 hours."
-                                    Tip="At start-up, Upshift checks GitHub for a newer version of itself and, at most every 6 hours, reads each component's release list. Nothing is installed into games unless you choose to update them, and Upshift only updates itself when you press Update on the Updates page (or Restart to update)."
-                                    Keywords="app updates github version">
-                        <ToggleSwitch x:Name="AutoCheckSwitch" OnContent="On" OffContent="Off" AutomationProperties.Name="Check for updates automatically" />
-                    </h:SettingsCard>
-                    <h:SettingsCard Header="Page at start-up" Description="Where Upshift opens." Keywords="start startup open library updates store">
-                        <ComboBox x:Name="StartPageBox" MinWidth="180" SelectionChanged="StartPage_Changed" AutomationProperties.Name="Page at start-up">
-                            <ComboBoxItem Content="Library" Tag="library" />
-                            <ComboBoxItem Content="Updates" Tag="updates" />
-                            <ComboBoxItem Content="Upscaler Store" Tag="store" />
+                    <TextBlock Text="{loc:Translate Key=sC910D474DCD7}" Style="{StaticResource SubtitleTextBlockStyle}" Margin="0,0,0,6" />
+                    <h:SettingsCard Header="{loc:Translate Key=sA4FE65264EF7}" Description="{loc:Translate Key=sA231317B5CC7}" Keywords="language chinese english 中文 语言">
+                        <ComboBox x:Name="LanguageBox" MinWidth="180" SelectionChanged="Language_Changed" AutomationProperties.Name="{loc:Translate Key=sA4FE65264EF7}">
+                            <ComboBoxItem Content="{loc:Translate Key=s4230B39F71B9}" Tag="system" />
+                            <ComboBoxItem Content="English" Tag="en-US" />
+                            <ComboBoxItem Content="简体中文" Tag="zh-CN" />
                         </ComboBox>
                     </h:SettingsCard>
-                    <h:SettingsCard Header="SteamGridDB key" Description="Optional: fills in covers nothing else has."
-                                    Tip="Covers come from Steam, GOG, Epic and the Steam store without signing in. A SteamGridDB API key (steamgriddb.com, Preferences, API) is only used when nothing else has a cover."
+                    <TextBlock x:Name="LanguageStatus" TextWrapping="Wrap" Visibility="Collapsed" />
+                    <h:SettingsCard Header="{loc:Translate Key=s04FD6C4D82CD}" Description="{loc:Translate Key=s7A29FCF42F12}"
+                                    Tip="{loc:Translate Key=s8CD5E2E582D9}"
+                                    Keywords="app updates github version">
+                        <ToggleSwitch x:Name="AutoCheckSwitch" OnContent="{loc:Translate Key=s130011756125}" OffContent="{loc:Translate Key=sCA7981B46ECF}" AutomationProperties.Name="{loc:Translate Key=s04FD6C4D82CD}" />
+                    </h:SettingsCard>
+                    <h:SettingsCard Header="{loc:Translate Key=s5AA4CB131FCC}" Description="{loc:Translate Key=s48A1BC304A5E}" Keywords="start startup open library updates store">
+                        <ComboBox x:Name="StartPageBox" MinWidth="180" SelectionChanged="StartPage_Changed" AutomationProperties.Name="{loc:Translate Key=s5AA4CB131FCC}">
+                            <ComboBoxItem Content="{loc:Translate Key=sDC20B3D5D2CD}" Tag="library" />
+                            <ComboBoxItem Content="{loc:Translate Key=s22E2BADA8F1C}" Tag="updates" />
+                            <ComboBoxItem Content="{loc:Translate Key=s7257C175E098}" Tag="store" />
+                        </ComboBox>
+                    </h:SettingsCard>
+                    <h:SettingsCard Header="{loc:Translate Key=s8E77E44B801A}" Description="{loc:Translate Key=sE887D9B3B995}"
+                                    Tip="{loc:Translate Key=sF8B0C93E246C}"
                                     Keywords="cover art artwork api key">
                         <StackPanel Spacing="4" HorizontalAlignment="Right">
                             <StackPanel Orientation="Horizontal" Spacing="8">
-                                <PasswordBox x:Name="SteamGridDbKeyBox" Width="240" PlaceholderText="API key (optional)" AutomationProperties.Name="SteamGridDB API key" />
-                                <Button Content="Save" Click="SaveSteamGridDbKey_Click" />
+                                <PasswordBox x:Name="SteamGridDbKeyBox" Width="240" PlaceholderText="{loc:Translate Key=sC52DC612CE3A}" AutomationProperties.Name="{loc:Translate Key=s18383F7F48C7}" />
+                                <Button Content="{loc:Translate Key=s1509F561F241}" Click="SaveSteamGridDbKey_Click" />
                             </StackPanel>
                             <TextBlock x:Name="SteamGridDbStatusText" FontSize="12" Foreground="{StaticResource SubtleTextBrush}" TextWrapping="Wrap" MaxWidth="320" />
                         </StackPanel>
                     </h:SettingsCard>
-                    <h:SettingsExpander x:Name="HiddenExpander" Header="Hidden games" Description="Games you hid with right-click, Hide from library."
-                                        Tip="They're still scanned; they just don't show up." Keywords="hide hidden show library">
+                    <h:SettingsExpander x:Name="HiddenExpander" Header="{loc:Translate Key=s54D5D95EA08B}" Description="{loc:Translate Key=s85B23C91BC81}"
+                                        Tip="{loc:Translate Key=sF8FBAF4B3A5F}" Keywords="hide hidden show library">
                         <StackPanel x:Name="HiddenRows" Spacing="6" />
                     </h:SettingsExpander>
-                    <h:SettingsExpander x:Name="GpuExpander" Header="Graphics cards Windows reports" Description="With more than one, the dedicated card decides what's offered."
+                    <h:SettingsExpander x:Name="GpuExpander" Header="{loc:Translate Key=sF0688B494663}" Description="{loc:Translate Key=sA4E21CAAA860}"
                                         Keywords="gpu graphics card driver">
                         <ItemsControl x:Name="GpuList">
                             <ItemsControl.ItemTemplate>
@@ -89,39 +100,35 @@
                 <!-- OptiScaler -->
                 <StackPanel x:Name="OptiScalerPanel" Tag="optiscaler" Spacing="6" Visibility="Collapsed">
                     <TextBlock Text="OptiScaler" Style="{StaticResource SubtitleTextBlockStyle}" Margin="0,0,0,6" />
-                    <h:SettingsCard x:Name="RadeonOptiScalerCard" Header="Use OptiScaler on my Radeon instead of AMDNR"
-                                    Description="Off: AMDNR Launcher is the suggestion on Radeon RX 6000–9000."
-                                    Tip="On the Radeon cards AMDNR supports, Upshift suggests AMDNR Launcher and hides its own OptiScaler install, the DLSS 5 build and AMD-NR. Turn this on to bring them back. Games that already have OptiScaler keep it either way."
+                    <h:SettingsCard x:Name="RadeonOptiScalerCard" Header="{loc:Translate Key=s61736FE31087}"
+                                    Description="{loc:Translate Key=sBCDA7AC0C5A9}"
+                                    Tip="{loc:Translate Key=sFA457ED94550}"
                                     Keywords="amdnr radeon amd neural rendering optiscaler">
-                        <ToggleSwitch x:Name="RadeonOptiScalerSwitch" Toggled="RadeonOptiScaler_Toggled" OnContent="On" OffContent="Off"
-                                      AutomationProperties.Name="Use OptiScaler on my Radeon instead of AMDNR" />
+                        <ToggleSwitch x:Name="RadeonOptiScalerSwitch" Toggled="RadeonOptiScaler_Toggled" OnContent="{loc:Translate Key=s130011756125}" OffContent="{loc:Translate Key=sCA7981B46ECF}"
+                                      AutomationProperties.Name="{loc:Translate Key=s61736FE31087}" />
                     </h:SettingsCard>
-                    <h:SettingsCard Header="Allow OptiScaler test builds" Description="Daily builds, chosen per game on its Upscaling tab."
-                                    Tip="Daily builds from the OptiScaler team (github.com/optiscaler/OptiScaler-nightly). Stable stays the default for every game. Games are never updated while running."
+                    <h:SettingsCard Header="{loc:Translate Key=s3EBFD3893F34}" Description="{loc:Translate Key=s31373CF75984}"
+                                    Tip="{loc:Translate Key=sF72A4F2F4A94}"
                                     Keywords="nightly v10 test build beta">
-                        <ToggleSwitch x:Name="TestBuildsSwitch" Toggled="TestBuilds_Toggled" OnContent="On" OffContent="Off" AutomationProperties.Name="Allow OptiScaler test builds" />
+                        <ToggleSwitch x:Name="TestBuildsSwitch" Toggled="TestBuilds_Toggled" OnContent="{loc:Translate Key=s130011756125}" OffContent="{loc:Translate Key=sCA7981B46ECF}" AutomationProperties.Name="{loc:Translate Key=s3EBFD3893F34}" />
                     </h:SettingsCard>
-                    <h:SettingsCard x:Name="TestBuildUpdateCard" Header="Test build updates" Description="When a newer test build comes out." Keywords="nightly update automatically ask">
-                        <ComboBox x:Name="TestBuildUpdateBox" MinWidth="240" SelectionChanged="TestBuildUpdate_Changed" AutomationProperties.Name="Test build updates">
-                            <ComboBoxItem Content="Ask first" Tag="ask" />
-                            <ComboBoxItem Content="Update automatically" Tag="auto" />
+                    <h:SettingsCard x:Name="TestBuildUpdateCard" Header="{loc:Translate Key=s7AA8E4DFD33A}" Description="{loc:Translate Key=sD506ACD12CEF}" Keywords="nightly update automatically ask">
+                        <ComboBox x:Name="TestBuildUpdateBox" MinWidth="240" SelectionChanged="TestBuildUpdate_Changed" AutomationProperties.Name="{loc:Translate Key=s7AA8E4DFD33A}">
+                            <ComboBoxItem Content="{loc:Translate Key=s4A9E8CF39ABB}" Tag="ask" />
+                            <ComboBoxItem Content="{loc:Translate Key=s9E946306E543}" Tag="auto" />
                         </ComboBox>
-                    </h:SettingsCard>
-                    <h:SettingsCard Header="Default FSR 4 model" Description="For new installs; games keep their own choice."
-                                    Tip="Used only where the card and game can run it. Games you already installed keep their own choice." Keywords="fsr4 model lite int8 fp8">
-                        <ComboBox x:Name="Fsr4ModelDefaultBox" MinWidth="240" SelectionChanged="Fsr4ModelDefault_Changed" AutomationProperties.Name="Default FSR 4 model for new installs" />
                     </h:SettingsCard>
                 </StackPanel>
 
                 <!-- Measure -->
                 <StackPanel x:Name="MeasurePanel" Tag="measure" Spacing="6" Visibility="Collapsed">
-                    <TextBlock Text="Measure" Style="{StaticResource SubtitleTextBlockStyle}" Margin="0,0,0,6" />
-                    <h:SettingsCard Header="Measure key" Description="Starts and stops a measurement while a game runs."
-                                    Tip="Pick a key the game doesn't use. OptiScaler's keys (Insert, Page Up, Page Down, End, Home) aren't offered. Measuring uses PresentMon, Intel's frame-timing tool (MIT licence), downloaded from its GitHub page the first time. Windows asks for permission each time unless your account is in the Performance Log Users group."
+                    <TextBlock Text="{loc:Translate Key=sEBF940F2B3EA}" Style="{StaticResource SubtitleTextBlockStyle}" Margin="0,0,0,6" />
+                    <h:SettingsCard Header="{loc:Translate Key=s2E8E41ABAE3D}" Description="{loc:Translate Key=sACEC8900F843}"
+                                    Tip="{loc:Translate Key=sC6D5626BDB61}"
                                     Keywords="hotkey key presentmon measure">
-                        <ComboBox x:Name="MeasureKeyBox" MinWidth="200" SelectionChanged="MeasureKey_Changed" AutomationProperties.Name="Key that starts a measurement" />
+                        <ComboBox x:Name="MeasureKeyBox" MinWidth="200" SelectionChanged="MeasureKey_Changed" AutomationProperties.Name="{loc:Translate Key=s9198C75CA660}" />
                     </h:SettingsCard>
-                    <h:SettingsExpander x:Name="OverlayExpander" Header="Overlay" Description="Style, corner, opacity and what it shows, with a preview."
+                    <h:SettingsExpander x:Name="OverlayExpander" Header="{loc:Translate Key=s2AF93AEB435D}" Description="{loc:Translate Key=s52CCC77B11C2}"
                                         Keywords="overlay fps style corner opacity preview show on overlay">
                         <views:OverlaySettingsView />
                     </h:SettingsExpander>
@@ -129,42 +136,42 @@
 
                 <!-- Store & add-ons -->
                 <StackPanel x:Name="StorePanel" Tag="store" Spacing="6" Visibility="Collapsed">
-                    <TextBlock Text="Store &amp; add-ons" Style="{StaticResource SubtitleTextBlockStyle}" Margin="0,0,0,6" />
-                    <h:SettingsCard Header="Add-on and app updates" Description="For Store add-ons in games and Store apps."
-                                    Tip="When a newer release of an add-on (ANR…) or a Store app (Magpie, SCSKiller…) comes out. Add-ons are never updated while their game runs, and apps never while they're open."
+                    <TextBlock Text="{loc:Translate Key=s05B278CEEB77}" Style="{StaticResource SubtitleTextBlockStyle}" Margin="0,0,0,6" />
+                    <h:SettingsCard Header="{loc:Translate Key=sE8B98FBFEB9D}" Description="{loc:Translate Key=sC7101E65BDD6}"
+                                    Tip="{loc:Translate Key=s419E97A0241C}"
                                     Keywords="store updates automatically ask addon app anr">
-                        <ComboBox x:Name="AnrUpdateBox" MinWidth="240" SelectionChanged="AnrUpdate_Changed" AutomationProperties.Name="Store add-on updates">
-                            <ComboBoxItem Content="Ask first" Tag="ask" />
-                            <ComboBoxItem Content="Update automatically" Tag="auto" />
+                        <ComboBox x:Name="AnrUpdateBox" MinWidth="240" SelectionChanged="AnrUpdate_Changed" AutomationProperties.Name="{loc:Translate Key=s043A8ACCED82}">
+                            <ComboBoxItem Content="{loc:Translate Key=s4A9E8CF39ABB}" Tag="ask" />
+                            <ComboBoxItem Content="{loc:Translate Key=s9E946306E543}" Tag="auto" />
                         </ComboBox>
                     </h:SettingsCard>
-                    <TextBlock Text="Experimental" FontWeight="SemiBold" Margin="0,12,0,0" />
-                    <h:SettingsCard Header="ANR frame generation (beta)" Description="Offers ANR under a game's Frame generation."
-                                    Tip="ANR is a third-party beta from github.com/apex-compute/ANR, in the Upscaler Store. It needs an OptiScaler test build and a game with DLSS frame generation."
+                    <TextBlock Text="{loc:Translate Key=s3DC9F569422D}" FontWeight="SemiBold" Margin="0,12,0,0" />
+                    <h:SettingsCard Header="{loc:Translate Key=s0500DB8AB5CF}" Description="{loc:Translate Key=s4ED6ECCF976B}"
+                                    Tip="{loc:Translate Key=sD1070A9DEADE}"
                                     Keywords="anr apex frame generation experimental">
-                        <ToggleSwitch x:Name="AnrSwitch" Toggled="Anr_Toggled" OnContent="On" OffContent="Off" AutomationProperties.Name="ANR frame generation (beta)" />
+                        <ToggleSwitch x:Name="AnrSwitch" Toggled="Anr_Toggled" OnContent="{loc:Translate Key=s130011756125}" OffContent="{loc:Translate Key=sCA7981B46ECF}" AutomationProperties.Name="{loc:Translate Key=s0500DB8AB5CF}" />
                     </h:SettingsCard>
                 </StackPanel>
 
                 <!-- Your files -->
                 <StackPanel x:Name="FilesPanel" Tag="files" Spacing="6" Visibility="Collapsed">
-                    <TextBlock Text="Your files" Style="{StaticResource SubtitleTextBlockStyle}" Margin="0,0,0,2" />
+                    <TextBlock Text="{loc:Translate Key=sA2B8BAAA846D}" Style="{StaticResource SubtitleTextBlockStyle}" Margin="0,0,0,2" />
                     <TextBlock FontSize="12" Foreground="{StaticResource SubtleTextBrush}" TextWrapping="Wrap" Margin="0,0,0,6"
-                               Text="Upshift never downloads these. Point it at a copy you have; it's copied into Upshift's own folder." />
+                               Text="{loc:Translate Key=sE86F40FAF98A}" />
                     <StackPanel x:Name="UserFileRows" Spacing="6" />
-                    <h:SettingsCard Header="SCSKiller" Description="Shader stutter tool; Upshift only starts it." Wide="True"
-                                    Tip="Get it in the Upscaler Store (kept in Upshift's folder), or point Upshift at a copy you installed yourself."
+                    <h:SettingsCard Header="SCSKiller" Description="{loc:Translate Key=s8EE28BDDF6D6}" Wide="True"
+                                    Tip="{loc:Translate Key=s2793F4349872}"
                                     Keywords="scskiller shader stutter location">
                         <StackPanel Spacing="6">
                             <TextBlock x:Name="ScsKillerText" FontSize="12" TextWrapping="Wrap" />
                             <StackPanel Orientation="Horizontal" Spacing="8">
-                                <Button Content="Select SCSKiller.exe…" Click="SelectScsKiller_Click" AutomationProperties.Name="Select SCSKiller.exe" />
-                                <Button x:Name="ClearScsKillerButton" Content="Clear" Click="ClearScsKiller_Click" AutomationProperties.Name="Clear SCSKiller location" />
-                                <Button Content="Get it in the Store" Click="ScsKillerStore_Click" />
+                                <Button Content="{loc:Translate Key=s3F53DADFD198}" Click="SelectScsKiller_Click" AutomationProperties.Name="{loc:Translate Key=sF00D357778BA}" />
+                                <Button x:Name="ClearScsKillerButton" Content="{loc:Translate Key=s83B12C2216EF}" Click="ClearScsKiller_Click" AutomationProperties.Name="{loc:Translate Key=sAB5E54E27F8D}" />
+                                <Button Content="{loc:Translate Key=s562DCFFF79E8}" Click="ScsKillerStore_Click" />
                             </StackPanel>
                         </StackPanel>
                     </h:SettingsCard>
-                    <h:SettingsExpander x:Name="AdvancedFilesExpander" Header="Not used on this PC" Description="Files for other graphics cards."
+                    <h:SettingsExpander x:Name="AdvancedFilesExpander" Header="{loc:Translate Key=sB3A5155D68D9}" Description="{loc:Translate Key=s4BA0890814BB}"
                                         Keywords="modified fsr4 4.0.2c int8 dlss5 file not used">
                         <StackPanel x:Name="AdvancedFileRows" Spacing="6" />
                     </h:SettingsExpander>
@@ -172,62 +179,62 @@
 
                 <!-- Advanced -->
                 <StackPanel x:Name="AdvancedPanel" Tag="advanced" Spacing="6" Visibility="Collapsed">
-                    <TextBlock Text="Advanced" Style="{StaticResource SubtitleTextBlockStyle}" Margin="0,0,0,6" />
-                    <h:SettingsCard Header="App data" Description="Settings, downloads, covers and records." Keywords="data folder open forget scanned games cache">
+                    <TextBlock Text="{loc:Translate Key=s9F088DBEBD6C}" Style="{StaticResource SubtitleTextBlockStyle}" Margin="0,0,0,6" />
+                    <h:SettingsCard Header="{loc:Translate Key=s2D3D7C0E4A96}" Description="{loc:Translate Key=s9EC192247BDA}" Keywords="data folder open forget scanned games cache">
                         <StackPanel Spacing="4" HorizontalAlignment="Right">
                             <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
-                                <Button Content="Open folder" Click="OpenDataFolder_Click" AutomationProperties.Name="Open data folder" />
-                                <Button Content="Forget scanned games" Click="ClearCache_Click" />
+                                <Button Content="{loc:Translate Key=s6A9084025C4B}" Click="OpenDataFolder_Click" AutomationProperties.Name="{loc:Translate Key=s24BEC7410199}" />
+                                <Button Content="{loc:Translate Key=s4FBECBE12C4C}" Click="ClearCache_Click" />
                             </StackPanel>
                             <TextBlock x:Name="CacheStatusText" FontSize="12" Foreground="{StaticResource SubtleTextBrush}" TextWrapping="Wrap" MaxWidth="320" />
                         </StackPanel>
                     </h:SettingsCard>
-                    <h:SettingsCard Header="Logs" Description="Every install, update, undo and repair." Keywords="log logs install crash">
-                        <Button Content="Open folder" Click="OpenLogs_Click" AutomationProperties.Name="Open logs folder" />
+                    <h:SettingsCard Header="{loc:Translate Key=sEA2100DC89AE}" Description="{loc:Translate Key=s4DA859A4B65E}" Keywords="log logs install crash">
+                        <Button Content="{loc:Translate Key=s6A9084025C4B}" Click="OpenLogs_Click" AutomationProperties.Name="{loc:Translate Key=s9D19AC7B2039}" />
                     </h:SettingsCard>
-                    <h:SettingsCard Header="Catalog address" Description="Empty: Upshift's online catalog." Wide="True"
-                                    Tip="Upshift reads its list of downloads, DLSS names and advice from its online catalog on GitHub, so fixes arrive without an app update. A newer, valid catalog is used from the next start; when it can't be reached, the copy built into the app is used."
+                    <h:SettingsCard Header="{loc:Translate Key=sBD8100779158}" Description="{loc:Translate Key=s7440F1557831}" Wide="True"
+                                    Tip="{loc:Translate Key=sB6B1A3EE5FD4}"
                                     Keywords="catalog url catalogUrl">
                         <StackPanel Spacing="4">
                             <StackPanel Orientation="Horizontal" Spacing="8">
-                                <TextBox x:Name="CatalogUrlBox" Width="420" PlaceholderText="Empty: Upshift's online catalog" AutomationProperties.Name="Catalog address" />
-                                <Button Content="Save" Click="SaveCatalogUrl_Click" />
+                                <TextBox x:Name="CatalogUrlBox" Width="420" PlaceholderText="{loc:Translate Key=sDEBF9CD36980}" AutomationProperties.Name="{loc:Translate Key=sBD8100779158}" />
+                                <Button Content="{loc:Translate Key=s1509F561F241}" Click="SaveCatalogUrl_Click" />
                             </StackPanel>
                             <TextBlock x:Name="CatalogStatusText" FontSize="12" Foreground="{StaticResource SubtleTextBrush}" TextWrapping="Wrap" />
                         </StackPanel>
                     </h:SettingsCard>
-                    <h:SettingsCard Header="Remove Upshift from all games" Description="Every game back as it was before Upshift." Wide="True"
-                                    Tip="Removes OptiScaler and everything Upshift added from every game, and puts back the game's own DLSS, FSR and XeSS files Upshift replaced, using each game's own record. Files Upshift didn't add (REFramework, saves, other mods) and your own files stay. A game that's running is skipped and listed. The uninstaller offers the same; this is for the portable version."
+                    <h:SettingsCard Header="{loc:Translate Key=s6075A144F6B7}" Description="{loc:Translate Key=s28742AFA0FC7}" Wide="True"
+                                    Tip="{loc:Translate Key=s7EFE66D83E92}"
                                     Keywords="remove uninstall all games clean">
                         <StackPanel Spacing="4">
                             <StackPanel Orientation="Horizontal" Spacing="10">
-                                <Button x:Name="RemoveFromGamesButton" Content="Remove Upshift from all games…" Click="RemoveFromGames_Click"
-                                        AutomationProperties.Name="Remove Upshift from all games…" />
+                                <Button x:Name="RemoveFromGamesButton" Content="{loc:Translate Key=s57926B9CB234}" Click="RemoveFromGames_Click"
+                                        AutomationProperties.Name="{loc:Translate Key=s57926B9CB234}" />
                                 <ProgressRing x:Name="RemoveFromGamesRing" IsActive="False" Width="18" Height="18" />
                             </StackPanel>
                             <TextBlock x:Name="RemoveFromGamesText" FontSize="12" Foreground="{StaticResource SubtleTextBrush}" TextWrapping="Wrap" />
                         </StackPanel>
                     </h:SettingsCard>
-                    <h:SettingsCard Header="Reset settings" Description="Choices back to their defaults; games aren't changed."
-                                    Tip="Switches, choices and remembered layout go back to their defaults. Your files, hidden games, the SteamGridDB key and everything installed in games stay. Test builds and ANR stay allowed while a game uses them."
+                    <h:SettingsCard Header="{loc:Translate Key=sD33A83AA1AC7}" Description="{loc:Translate Key=s93DF6F3D8635}"
+                                    Tip="{loc:Translate Key=s34C309C7D3CA}"
                                     Keywords="reset defaults">
                         <StackPanel Spacing="4" HorizontalAlignment="Right">
-                            <Button x:Name="ResetButton" Content="Reset…" Click="Reset_Click" AutomationProperties.Name="Reset settings" HorizontalAlignment="Right" />
+                            <Button x:Name="ResetButton" Content="{loc:Translate Key=sF6027ACE5B0F}" Click="Reset_Click" AutomationProperties.Name="{loc:Translate Key=sD33A83AA1AC7}" HorizontalAlignment="Right" />
                             <TextBlock x:Name="ResetText" FontSize="12" Foreground="{StaticResource SubtleTextBrush}" TextWrapping="Wrap" MaxWidth="320" />
                         </StackPanel>
                     </h:SettingsCard>
 
                     <!-- Developer options: shown only when Settings is opened with Shift held (or while a pretend card is set) -->
                     <StackPanel x:Name="DeveloperPanel" Spacing="8" Visibility="Collapsed" Margin="0,12,0,0">
-                        <TextBlock Text="Developer options" FontWeight="SemiBold" />
+                        <TextBlock Text="{loc:Translate Key=s6F64F32DB4F7}" FontWeight="SemiBold" />
                         <TextBlock FontSize="12" Foreground="{StaticResource SubtleTextBrush}" TextWrapping="Wrap"
-                                   Text="Preview screens as they look with another graphics card. Nothing is installed or changed while a pretend card is set, and it's forgotten when Upshift closes." />
-                        <ComboBox x:Name="PretendGpuBox" Header="Pretend this PC has" MinWidth="320" SelectionChanged="PretendGpu_Changed"
-                                  AutomationProperties.Name="Pretend this PC has" />
-                        <ToggleSwitch x:Name="ShowHelixSrSwitch" Header="Show HelixSR on this card (testing)" Toggled="ShowHelixSr_Toggled"
-                                      AutomationProperties.Name="Show HelixSR on this card" />
-                        <TextBox x:Name="PretendAmdDriverBox" Header="Pretend AMD driver (Adrenalin version)" PlaceholderText="26.10.1" Width="240"
-                                 HorizontalAlignment="Left" LostFocus="PretendAmdDriver_LostFocus" AutomationProperties.Name="Pretend AMD driver" />
+                                   Text="{loc:Translate Key=s6A9D3D4D4D09}" />
+                        <ComboBox x:Name="PretendGpuBox" Header="{loc:Translate Key=s9CD8D92C794A}" MinWidth="320" SelectionChanged="PretendGpu_Changed"
+                                  AutomationProperties.Name="{loc:Translate Key=s9CD8D92C794A}" />
+                        <ToggleSwitch x:Name="ShowHelixSrSwitch" Header="{loc:Translate Key=s2C74B8A8D47C}" Toggled="ShowHelixSr_Toggled"
+                                      AutomationProperties.Name="{loc:Translate Key=sF6F4722BEAA8}" />
+                        <TextBox x:Name="PretendAmdDriverBox" Header="{loc:Translate Key=sCF32E5FB7E4E}" PlaceholderText="26.10.1" Width="240"
+                                 HorizontalAlignment="Left" LostFocus="PretendAmdDriver_LostFocus" AutomationProperties.Name="{loc:Translate Key=s151950D1165D}" />
                     </StackPanel>
                 </StackPanel>
             </Grid>

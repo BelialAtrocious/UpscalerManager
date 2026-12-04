@@ -60,7 +60,7 @@ public sealed class HelixSrRowView : UserControl
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {
             _body.Children.Clear();
-            _body.Children.Add(new TextBlock { Text = "HelixSR: not set up", FontWeight = FontWeights.SemiBold });
+            _body.Children.Add(new TextBlock { Text = L.T("HelixSR: not set up"), FontWeight = FontWeights.SemiBold });
             _body.Children.Add(Line($"Upshift couldn't show HelixSR's state: {Helpers.ScreenText.Clean(ex.Message)}"));
         }
     }
@@ -80,19 +80,19 @@ public sealed class HelixSrRowView : UserControl
         var head = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10 };
         head.Children.Add(new TextBlock
         {
-            Text = running ? "Setting up…" : installed is null ? "Not set up" : $"Set up: HelixSR {installed.Version}" + (installed.PresetK ? " with Preset K" : ""),
+            Text = running ? L.T("Setting up…") : installed is null ? L.T("Not set up") : $"Set up: HelixSR {installed.Version}" + (installed.PresetK ? L.T(" with Preset K") : ""),
             FontWeight = FontWeights.SemiBold, VerticalAlignment = VerticalAlignment.Center
         });
         var button = new Button { MinWidth = 140 };
-        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(button, "HelixSR action");
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(button, L.T("HelixSR action"));
         if (running)
         {
-            button.Content = "Cancel";
+            button.Content = L.T("Cancel");
             button.Click += (_, _) => HelixSrSetupSession.Cancel();
         }
         else if (installed is null || newer || (modes.Any(m => m.Id == HelixSr3.PresetK) && !installed.PresetK))
         {
-            button.Content = installed is null ? "Set up" : newer ? $"Set up {release!.Version}" : "Set up again with Preset K";
+            button.Content = installed is null ? L.T("Set up") : newer ? $"Set up {release!.Version}" : L.T("Set up again with Preset K");
             button.Style = (Style)Application.Current.Resources["AccentButtonStyle"];
             button.IsEnabled = modes.Count > 0 && release is not null;
             button.Click += async (_, _) => await Guarded(SetUpAsync);
@@ -101,8 +101,8 @@ public sealed class HelixSrRowView : UserControl
         head.Children.Add(button);
         if ((installed is not null || legacy is not null || HelixSrGames.State.Status != HelixSrStatus.NotSetUp) && !running)
         {
-            var remove = new Button { Content = "Remove HelixSR" };
-            Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(remove, "Remove HelixSR");
+            var remove = new Button { Content = L.T("Remove HelixSR") };
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(remove, L.T("Remove HelixSR"));
             remove.Click += async (_, _) => await Guarded(RemoveAsync);
             head.Children.Add(remove);
         }
@@ -121,8 +121,8 @@ public sealed class HelixSrRowView : UserControl
                 _body.Children.Add(row);
             }
             if (modes[0].Note is { } note) _body.Children.Add(Subtle(note));
-            _body.Children.Add(Subtle("Levels are from HelixSR's own GPU table: tested only on its author's AMD BC-250; \"Expected\" means a tuned path nobody has run on this card yet."));
-            _body.Children.Add(Subtle("Pick a mode on a game's Upscaling tab. HelixSR and FSR 4 use the same slot, so only one of them is on in a game."));
+            _body.Children.Add(Subtle(L.T("Levels are from HelixSR's own GPU table: tested only on its author's AMD BC-250; \"Expected\" means a tuned path nobody has run on this card yet.")));
+            _body.Children.Add(Subtle(L.T("Pick a mode on a game's Upscaling tab. HelixSR and FSR 4 use the same slot, so only one of them is on in a game.")));
         }
         else if (HelixSrGames.WhyNot is { } why) _body.Children.Add(Line(why, strong: true));
 
@@ -133,7 +133,7 @@ public sealed class HelixSrRowView : UserControl
             UpdateProgressText();
             _body.Children.Add(_progressText);
             _body.Children.Add(new ProgressBar { Minimum = 0, Maximum = 1, Value = HelixSrSetupSession.Fraction, MaxWidth = 520, HorizontalAlignment = HorizontalAlignment.Left });
-            _body.Children.Add(Subtle("You can use the rest of Upshift meanwhile; the setup keeps running and this panel follows it."));
+            _body.Children.Add(Subtle(L.T("You can use the rest of Upshift meanwhile; the setup keeps running and this panel follows it.")));
             _clock.Start();
         }
         else _clock.Stop();
@@ -152,7 +152,7 @@ public sealed class HelixSrRowView : UserControl
                 if (last.Output is { Length: > 0 } output)
                     _body.Children.Add(new Expander
                     {
-                        Header = "What HelixSR's setup printed", HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Stretch,
+                        Header = L.T("What HelixSR's setup printed"), HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Stretch,
                         Content = new TextBlock { Text = output, FontFamily = new Microsoft.UI.Xaml.Media.FontFamily("Consolas"), FontSize = 11, TextWrapping = TextWrapping.Wrap, IsTextSelectionEnabled = true }
                     });
             }
@@ -167,13 +167,13 @@ public sealed class HelixSrRowView : UserControl
         {
             var scaler = HelixSrGames.ScalerGames();
             if (installed is not null)
-                _body.Children.Add(Subtle(scaler.Count == 0 ? "No game uses HelixSR yet." : $"Used by {string.Join(", ", scaler.Select(g => g.Name))}."));
+                _body.Children.Add(Subtle(scaler.Count == 0 ? L.T("No game uses HelixSR yet.") : $"Used by {string.Join(", ", scaler.Select(g => g.Name))}."));
             var old = HelixSrGames.GamesUsingIt();
             if (old.Count > 0)
                 _body.Children.Add(Subtle($"Still on HelixSR {legacy?.Version ?? "1.4.3"}: {string.Join(", ", old.Select(g => g.Name))}. They keep working; pick a HelixSR mode on their Upscaling tab to move them."));
         }
         if (release is not null && Uri.TryCreate(release.PageUrl, UriKind.Absolute, out var page))
-            _body.Children.Add(new HyperlinkButton { Content = "HelixSR on GitHub", NavigateUri = page, Padding = new Thickness(0), FontSize = 12 });
+            _body.Children.Add(new HyperlinkButton { Content = L.T("HelixSR on GitHub"), NavigateUri = page, Padding = new Thickness(0), FontSize = 12 });
     }
 
     private void UpdateProgressText()
@@ -210,14 +210,14 @@ public sealed class HelixSrRowView : UserControl
             panel.Children.Add(new InfoBar
             {
                 IsOpen = true, IsClosable = false, Severity = InfoBarSeverity.Warning,
-                Title = sac == SmartAppControlState.On ? "Smart App Control is on" : "Smart App Control is in evaluation mode",
-                Message = "Windows may block HelixSR's setup or its DLLs in games, because HelixSR's own files aren't signed. If that happens, Upshift says so and stops; it never works around Smart App Control."
+                Title = sac == SmartAppControlState.On ? L.T("Smart App Control is on") : L.T("Smart App Control is in evaluation mode"),
+                Message = L.T("Windows may block HelixSR's setup or its DLLs in games, because HelixSR's own files aren't signed. If that happens, Upshift says so and stops; it never works around Smart App Control.")
             });
         panel.Children.Add(Para("HelixSR is experimental: an unofficial project, not affiliated with or endorsed by NVIDIA or AMD, tested by its author only on an AMD BC-250. " +
                                 "It runs NVIDIA's DLSS and AMD's FSR 4 networks as ordinary shaders, on cards without the hardware for them."));
         panel.Children.Add(Para("Its source code isn't published, so neither you nor Upshift can verify that it's safe. Upshift downloads only the HelixSR release it has checked " +
                                 "and runs only its build step (setup\\helixsr_setup.py), which it has read. It doesn't run HelixSR's games step, so the setup changes no game."));
-        panel.Children.Add(new TextBlock { Text = "What it downloads", FontWeight = FontWeights.SemiBold });
+        panel.Children.Add(new TextBlock { Text = L.T("What it downloads"), FontWeight = FontWeights.SemiBold });
         var list = new StackPanel { Spacing = 4 };
         foreach (var d in release.SetupDownloads) list.Children.Add(Bullet($"{d.Name}, from {d.From}."));
         panel.Children.Add(list);
@@ -227,7 +227,7 @@ public sealed class HelixSrRowView : UserControl
         if (Uri.TryCreate(release.DlssLicenseUrl, UriKind.Absolute, out var licenseUri))
         {
             var link = new Hyperlink { NavigateUri = licenseUri };
-            link.Inlines.Add(new Run { Text = "read the licence" });
+            link.Inlines.Add(new Run { Text = L.T("read the licence") });
             p.Inlines.Add(link);
         }
         p.Inlines.Add(new Run { Text = ". The setup uses it once to build HelixSR's network into HelixSR\\helixsr.dll on this PC, then deletes it. The result holds NVIDIA's network: it stays on this PC and is never put in a problem report." });
@@ -243,12 +243,12 @@ public sealed class HelixSrRowView : UserControl
         };
         panel.Children.Add(k);
         if (Uri.TryCreate(release.PageUrl, UriKind.Absolute, out var pageUri))
-            panel.Children.Add(new HyperlinkButton { Content = "HelixSR on GitHub", NavigateUri = pageUri, Padding = new Thickness(0) });
+            panel.Children.Add(new HyperlinkButton { Content = L.T("HelixSR on GitHub"), NavigateUri = pageUri, Padding = new Thickness(0) });
         var dialog = new ContentDialog
         {
             Title = $"Set up HelixSR {release.Version} (experimental)?",
             Content = new ScrollViewer { Content = panel, MaxHeight = 520 },
-            PrimaryButtonText = "Accept and set up", CloseButtonText = "Cancel", DefaultButton = ContentDialogButton.Close, XamlRoot = XamlRoot
+            PrimaryButtonText = L.T("Accept and set up"), CloseButtonText = L.T("Cancel"), DefaultButton = ContentDialogButton.Close, XamlRoot = XamlRoot
         };
         return await dialog.ShowAsync() == ContentDialogResult.Primary ? k.IsChecked == true : null;
     }
@@ -269,7 +269,7 @@ public sealed class HelixSrRowView : UserControl
         if (Directory.Exists(HelixSr.ToolsDir)) panel.Children.Add(tools);
         var dialog = new ContentDialog
         {
-            Title = "Remove HelixSR?", Content = panel, PrimaryButtonText = "Remove", CloseButtonText = "Cancel",
+            Title = L.T("Remove HelixSR?"), Content = panel, PrimaryButtonText = L.T("Remove"), CloseButtonText = L.T("Cancel"),
             DefaultButton = ContentDialogButton.Close, XamlRoot = XamlRoot
         };
         if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;
@@ -317,7 +317,7 @@ public sealed class HelixSrRowView : UserControl
     private async Task Dialog(string title, string text)
     {
         if (XamlRoot is null) return;
-        await new ContentDialog { Title = title, Content = Para(text), CloseButtonText = "OK", XamlRoot = XamlRoot }.ShowAsync();
+        await new ContentDialog { Title = L.T(title), Content = Para(text), CloseButtonText = L.T("OK"), XamlRoot = XamlRoot }.ShowAsync();
     }
 
     /// <summary>A mode's level: "Expected" plain, the rest outlined.</summary>
@@ -328,12 +328,12 @@ public sealed class HelixSrRowView : UserControl
         Child = new TextBlock { Text = level, FontSize = 11, Foreground = Res("UpshiftAccentBrush") }
     };
 
-    private static TextBlock Para(string text) => new() { Text = text, TextWrapping = TextWrapping.Wrap, FontSize = 13 };
+    private static TextBlock Para(string text) => new() { Text = L.T(text), TextWrapping = TextWrapping.Wrap, FontSize = 13 };
     private static TextBlock Bullet(string text) => new() { Text = "•  " + text, TextWrapping = TextWrapping.Wrap, FontSize = 13 };
 
     private static TextBlock Line(string text, bool strong = false) => new()
     {
-        Text = text, FontSize = 12, TextWrapping = TextWrapping.Wrap, IsTextSelectionEnabled = true,
+        Text = L.T(text), FontSize = 12, TextWrapping = TextWrapping.Wrap, IsTextSelectionEnabled = true,
         FontWeight = strong ? FontWeights.SemiBold : FontWeights.Normal
     };
 

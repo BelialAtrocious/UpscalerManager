@@ -1,7 +1,8 @@
 <Page
     x:Class="Upshift.App.Views.StorePage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:loc="using:Upshift.App.Helpers">
 
     <Grid Padding="24,20,24,16" RowSpacing="14">
         <Grid.RowDefinitions>
@@ -11,9 +12,9 @@
         </Grid.RowDefinitions>
 
         <StackPanel Spacing="4">
-            <TextBlock Text="Upscaler Store" FontSize="26" FontWeight="SemiBold" />
+            <TextBlock Text="{loc:Translate Key=s7257C175E098}" FontSize="26" FontWeight="SemiBold" />
             <TextBlock Foreground="{StaticResource SubtleTextBrush}" TextWrapping="Wrap"
-                       Text="Upscalers, forks, test projects and driver features for every graphics card. Best on NVIDIA and Intel. On Radeon, it works alongside AMDNR. What Upshift installs comes from the author's own GitHub release, checked, and comes out again exactly." />
+                       Text="{loc:Translate Key=s58B73A8E3F3F}" />
         </StackPanel>
 
         <!-- Filters -->
@@ -24,25 +25,25 @@
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
-            <ToggleSwitch x:Name="FitsSwitch" Header="Works on my PC" IsOn="True" Toggled="Filter_Changed" AutomationProperties.Name="Works on my PC" />
-            <ComboBox x:Name="StatusBox" Grid.Column="1" Header="Status" MinWidth="150" SelectionChanged="Filter_Changed" AutomationProperties.Name="Status filter">
-                <ComboBoxItem Content="All" Tag="" IsSelected="True" />
-                <ComboBoxItem Content="Stable" Tag="Stable" />
-                <ComboBoxItem Content="Beta" Tag="Beta" />
-                <ComboBoxItem Content="Experimental" Tag="Experimental" />
+            <ToggleSwitch x:Name="FitsSwitch" Header="{loc:Translate Key=s329A1DA62BBF}" IsOn="True" Toggled="Filter_Changed" AutomationProperties.Name="{loc:Translate Key=s329A1DA62BBF}" />
+            <ComboBox x:Name="StatusBox" Grid.Column="1" Header="{loc:Translate Key=s920E413C7D41}" MinWidth="150" SelectionChanged="Filter_Changed" AutomationProperties.Name="{loc:Translate Key=s9BFE8B184F0C}">
+                <ComboBoxItem Content="{loc:Translate Key=sA52ACE420F21}" Tag="" IsSelected="True" />
+                <ComboBoxItem Content="{loc:Translate Key=s90EE305714D7}" Tag="Stable" />
+                <ComboBoxItem Content="{loc:Translate Key=s703390318BD5}" Tag="Beta" />
+                <ComboBoxItem Content="{loc:Translate Key=s3DC9F569422D}" Tag="Experimental" />
             </ComboBox>
-            <ComboBox x:Name="TypeBox" Grid.Column="2" Header="Type" MinWidth="200" SelectionChanged="Filter_Changed" AutomationProperties.Name="Type filter">
-                <ComboBoxItem Content="All" Tag="" IsSelected="True" />
-                <ComboBoxItem Content="Installs into a game" Tag="recipe" />
-                <ComboBoxItem Content="Runs the author's setup" Tag="author-setup" />
-                <ComboBoxItem Content="You supply the file" Tag="user-supplied" />
-                <ComboBoxItem Content="App" Tag="app" />
-                <ComboBoxItem Content="Driver feature" Tag="driver-feature" />
-                <ComboBoxItem Content="Built into Upshift" Tag="builtin" />
-                <ComboBoxItem Content="Not installable yet" Tag="link-only" />
+            <ComboBox x:Name="TypeBox" Grid.Column="2" Header="{loc:Translate Key=sBAADDF70FB5D}" MinWidth="200" SelectionChanged="Filter_Changed" AutomationProperties.Name="{loc:Translate Key=s56071133090D}">
+                <ComboBoxItem Content="{loc:Translate Key=sA52ACE420F21}" Tag="" IsSelected="True" />
+                <ComboBoxItem Content="{loc:Translate Key=sCDF77F2BD3A6}" Tag="recipe" />
+                <ComboBoxItem Content="{loc:Translate Key=s1189E0FCAE2A}" Tag="author-setup" />
+                <ComboBoxItem Content="{loc:Translate Key=s2BFBEA33B8BD}" Tag="user-supplied" />
+                <ComboBoxItem Content="{loc:Translate Key=s0D04BFEB7D64}" Tag="app" />
+                <ComboBoxItem Content="{loc:Translate Key=s3F9578210B9D}" Tag="driver-feature" />
+                <ComboBoxItem Content="{loc:Translate Key=s9C972198C6E0}" Tag="builtin" />
+                <ComboBoxItem Content="{loc:Translate Key=s6F17A25FB888}" Tag="link-only" />
             </ComboBox>
-            <TextBox x:Name="SearchBox" Grid.Column="3" Header="Search" PlaceholderText="Name, author, description…" TextChanged="Search_Changed"
-                     AutomationProperties.Name="Search the store" />
+            <TextBox x:Name="SearchBox" Grid.Column="3" Header="{loc:Translate Key=s49C266BAAAA7}" PlaceholderText="{loc:Translate Key=s85EA13E6BF0E}" TextChanged="Search_Changed"
+                     AutomationProperties.Name="{loc:Translate Key=s14839B6C7D70}" />
         </Grid>
 
         <Grid Grid.Row="2" ColumnSpacing="20">
@@ -53,7 +54,7 @@
             <ScrollViewer>
                 <StackPanel Spacing="8">
                     <TextBlock x:Name="CountText" Foreground="{StaticResource SubtleTextBrush}" />
-                    <StackPanel x:Name="Cards" Spacing="6" AutomationProperties.Name="Store entries" />
+                    <StackPanel x:Name="Cards" Spacing="6" AutomationProperties.Name="{loc:Translate Key=sE77C982A393D}" />
                 </StackPanel>
             </ScrollViewer>
             <Border Grid.Column="1" CornerRadius="8" Padding="18" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"

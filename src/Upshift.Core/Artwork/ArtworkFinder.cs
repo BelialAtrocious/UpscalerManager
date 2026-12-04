@@ -26,6 +26,7 @@ public sealed record ArtworkResult(ArtworkOutcome Outcome, string? Path, string?
 /// </summary>
 public sealed class ArtworkFinder : IDisposable
 {
+    public const int MatchingVersion = 1;
     private const long MaxImageBytes = 15 * 1024 * 1024;
 
     private readonly ArtworkSources _config;
@@ -64,6 +65,7 @@ public sealed class ArtworkFinder : IDisposable
 
     private IEnumerable<(string Source, Func<Lookup, CancellationToken, Task<string?>> Find)> Sources(GameInfo game)
     {
+        if (SteamAppId(game) is not null) yield return ("Steam app", FromSteamIdAsync);
         if (GogId(game) is not null) yield return ("GOG", FromGogAsync);
         if (game.Source == GameSourceKind.Epic) yield return ("Epic", FromEpicAsync);
         yield return ("Steam store", FromSteamSearchAsync);
@@ -139,6 +141,28 @@ public sealed class ArtworkFinder : IDisposable
 
     // ---------------- Steam store search ----------------
 
+    /// <summary>Use store identity before fuzzy titles. Never confuse Cyberpunk with its DLC, soundtrack or another app.</summary>
+    public static string? SteamAppId(GameInfo game)
+    {
+        if (game.Source == GameSourceKind.Steam && game.SourceId is { Length: > 0 } id && id.All(char.IsAsciiDigit)) return id;
+        var name = NameMatch.Tidy(game.Name);
+        if (Path.GetFileName(game.ExePath)?.Equals("Cyberpunk2077.exe", StringComparison.OrdinalIgnoreCase) == true
+            || name is "cyberpunk 2077" or "赛博朋克 2077" or "赛博朋克2077") return "1091500";
+        return null;
+    }
+
+    private async Task<string?> FromSteamIdAsync(Lookup lookup, CancellationToken ct)
+    {
+        var id = SteamAppId(lookup.Game)!;
+        lookup.Log($"Steam: exact app {id}");
+        foreach (var template in _config.SteamSearch.ImageUrls)
+        {
+            var path = await DownloadAsync(lookup, "Steam CDN", Fill(template, ("appid", id)), "steam-app-" + id, ct);
+            if (path is not null) return path;
+        }
+        return null;
+    }
+
     private async Task<string?> FromSteamSearchAsync(Lookup lookup, CancellationToken ct)
     {
         var cfg = _config.SteamSearch;
@@ -156,6 +180,7 @@ public sealed class ArtworkFinder : IDisposable
 
         var best = list.EnumerateArray()
             .Where(i => Str(Prop(i, "type")) == "app" && Str(Prop(i, "name")) is not null)
+            .Where(i => NameMatch.SameNumbers(lookup.Game.Name, Str(Prop(i, "name"))!))
             .Select(i => (Id: Prop(i, "id")?.ToString(), Name: Str(Prop(i, "name"))!, Score: NameMatch.Similarity(lookup.Game.Name, Str(Prop(i, "name"))!)))
             .OrderByDescending(x => x.Score)
             .FirstOrDefault();

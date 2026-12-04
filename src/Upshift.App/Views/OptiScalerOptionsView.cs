@@ -83,7 +83,7 @@ public sealed partial class OptiScalerOptionsView : UserControl
             {
                 IsOpen = true, IsClosable = false, Severity = InfoBarSeverity.Informational,
                 Title = $"Preview for {pretend.Name}",
-                Message = "These are the options that card would get. Nothing is changed while a pretend card is set (Settings > Developer options)."
+                Message = L.T("These are the options that card would get. Nothing is changed while a pretend card is set (Settings > Developer options).")
             });
 
         // ---- FSR 4 (INT8) state first: it decides whether FSR 4 is in the upscaler list ----
@@ -117,8 +117,11 @@ public sealed partial class OptiScalerOptionsView : UserControl
 
         // ---- Upscaler ----
         var upscalers = OptiScalerOptions.Upscalers(gpu, card.Info.Api, catalog.Fsr4, int8Shown && fsr4On, helixDir);
+        if (manifest.CommunityFsr4 is not null)
+            upscalers.Add(new(CommunityFsr4.ProviderName, "Cyboman · " + manifest.CommunityFsr4.Kind[CommunityFsr4.KindPrefix.Length..],
+                new[] { new IniSetting("Upscalers", "Dx12Upscaler", CommunityFsr4.ProviderName) }));
         var suggested = card.Recommendation?.ChoiceId;
-        var upscalerBox = Combo("Upscaler", upscalers.Select(u => Item(u.Id, u.Id == suggested ? $"{u.Label} (suggested)" : u.Label)));
+        var upscalerBox = Combo(L.T("Upscaler"), upscalers.Select(u => Item(u.Id, u.Id == suggested ? $"{u.Label} (suggested)" : u.Label)));
         var currentUpscaler = CurrentUpscaler(ini, upscalers);
         upscalerBox.SelectedItem = upscalerBox.Items.OfType<ComboBoxItem>().FirstOrDefault(i =>
             (string)i.Tag == currentUpscaler) ?? upscalerBox.Items[0];
@@ -133,11 +136,11 @@ public sealed partial class OptiScalerOptionsView : UserControl
         if (helixModes.Count > 0 || onScaler)
         {
             if (!helixSetUp && !onScaler)
-                upscalerBox.Items.Add(Item("helixsr:setup", "HelixSR: set it up in the Store first", enabled: false));
+                upscalerBox.Items.Add(Item("helixsr:setup", L.T("HelixSR: set it up in the Store first"), enabled: false));
             foreach (var mode in helixModes)
             {
                 var kMissing = mode.Id == HelixSr3.PresetK && !HelixSr3.HasPresetK(AppServices.DataDir);
-                upscalerBox.Items.Add(Item(HelixSr3.ChoiceId(mode.Id), $"HelixSR · {mode.Label}  [{mode.Level}]" + (kMissing && helixSetUp ? " (not built)" : ""),
+                upscalerBox.Items.Add(Item(HelixSr3.ChoiceId(mode.Id), $"HelixSR · {mode.Label}  [{mode.Level}]" + (kMissing && helixSetUp ? L.T(" (not built)") : ""),
                     enabled: helixSetUp && !kMissing));
             }
             if (onScaler)
@@ -147,18 +150,25 @@ public sealed partial class OptiScalerOptionsView : UserControl
         upscalerBox.SelectionChanged += async (_, _) =>
         {
             if (_building || upscalerBox.SelectedItem is not ComboBoxItem { Tag: string id }) return;
+            if (id == CommunityFsr4.ProviderName) return;
             if (HelixSr3.ModeOfChoice(id) is { } chosenMode)
             {
                 if (Library is null || AppServices.PretendGpu is not null) { Build(); return; }
                 // HelixSR and FSR 4 use the same slot: a modified FSR 4 file comes out first (Upshift's own FSR 4 goes with the switch).
-                if (!onScaler && fsr4Source is Fsr4Source.File402c or Fsr4Source.File411b)
+                if (!onScaler && fsr4Source is Fsr4Source.File402c or Fsr4Source.File411b or Fsr4Source.Community)
                 {
-                    await Save(card, OptiScalerOptions.Fsr411bSettings(false),
-                        removeFile: fsr4Source == Fsr4Source.File402c ? communityName : null,
-                        removeOverride: fsr4Source == Fsr4Source.File411b ? manifest.Overrides!.First(o => o.Kind == OptiScalerOptions.Fsr411bKind).Path : null);
+                    if (fsr4Source == Fsr4Source.Community)
+                    {
+                        var removed = await Library.ConfigureCommunityFsr4Async(card, null);
+                        if (removed is not { Success: true }) { await Notice(L.T("The setting wasn't saved"), removed?.Message ?? L.T("The setting wasn't saved")); Build(); return; }
+                    }
+                    else
+                        await Save(card, OptiScalerOptions.Fsr411bSettings(false),
+                            removeFile: fsr4Source == Fsr4Source.File402c ? communityName : null,
+                            removeOverride: FsrFileOverride(manifest));
                 }
                 var used = await Library.UseHelixSrAsync(card, chosenMode);
-                if (used is { Success: false }) await Notice("HelixSR wasn't set for this game", used.Message);
+                if (used is { Success: false }) await Notice(L.T("HelixSR wasn't set for this game"), used.Message);
                 Build();
                 return;
             }
@@ -166,7 +176,7 @@ public sealed partial class OptiScalerOptionsView : UserControl
             {
                 // Another upscaler: back to Upshift's OptiScaler first (exact), then that upscaler.
                 var back = await Library.SwitchBackAsync(card);
-                if (back is { Success: false }) { await Notice("HelixSR wasn't switched off", back.Message); Build(); return; }
+                if (back is { Success: false }) { await Notice(L.T("HelixSR wasn't switched off"), back.Message); Build(); return; }
             }
             if (id.StartsWith("store:"))
             {
@@ -182,9 +192,10 @@ public sealed partial class OptiScalerOptionsView : UserControl
                 if (fsr4On)
                 {
                     settings.AddRange(OptiScalerOptions.Fsr411bSettings(false));
+                    if (fsr4Source == Fsr4Source.Community) settings.AddRange(CommunityFsr4.Settings(ini, false));
                     await Save(card, settings,
                         removeFile: fsr4Source == Fsr4Source.File402c ? communityName : null,
-                        removeOverride: fsr4Source == Fsr4Source.File411b ? manifest.Overrides!.First(o => o.Kind == OptiScalerOptions.Fsr411bKind).Path : null);
+                        removeOverride: FsrFileOverride(manifest));
                     return;
                 }
             }
@@ -194,7 +205,7 @@ public sealed partial class OptiScalerOptionsView : UserControl
         body.Children.Add(WithGuide(upscalerBox, catalog.Guides.Upscaler, upscalers.Select(u => (u.Id, u.Label)), gpu));
 
         if (helixModes.Count > 0 || onScaler)
-            body.Children.Add(Subtle("HelixSR modes use the same slot as FSR 4: picking one turns FSR 4 off in this game. Levels are from HelixSR's own GPU table." +
+            body.Children.Add(Subtle(L.T("HelixSR modes use the same slot as FSR 4: picking one turns FSR 4 off in this game. Levels are from HelixSR's own GPU table.") +
                                      (onScaler ? " This game runs HelixSR Scaler, HelixSR's own OptiScaler; picking another upscaler switches it back to Upshift's OptiScaler first." : "") +
                                      (helixMode == HelixSr3.HlxDlss && HelixSr3.HasPresetK(AppServices.DataDir)
                                          ? " Preset K: choose it in the game with Insert > DLSS Upscaler (HelixSR Scaler's ini has no setting for it)." : "")));
@@ -209,12 +220,14 @@ public sealed partial class OptiScalerOptionsView : UserControl
 
 
         // ---- FSR 4 model (this game only, while FSR 4 is its upscaler) ----
-        if (currentUpscaler == "fsr4" || Fsr4Models.IsUpscaler(ini, card.Info.Api)) body.Children.Add(Fsr4ModelSection(card, ini, gpu));
+        if (CommunityFsr4.InUse(manifest) is null && (Fsr4Models.Supported(ini) || currentUpscaler == "fsr4" || Fsr4Models.IsUpscaler(ini, card.Info.Api)))
+            body.Children.Add(Fsr4ModelSection(card, ini, gpu));
+        body.Children.Add(CommunityFsr4Section(card, manifest));
         if (ProviderOptions(card, ini, "upscaler") is { } upscalerModel) body.Children.Add(upscalerModel);
 
         // ---- Frame generation ----
         var modes = OptiScalerOptions.FrameGenModes(gpu, card.Info, card.Suggestions?.HiddenFrameGen ?? new HashSet<string>());
-        var fgBox = Combo("Frame generation", modes.Select(m => Item(m.Id, m.Label)));
+        var fgBox = Combo(L.T("Frame generation"), modes.Select(m => Item(m.Id, m.Label)));
         var current = OptiScalerOptions.CurrentFrameGen(ini);
         fgBox.SelectedItem = fgBox.Items.OfType<ComboBoxItem>().FirstOrDefault(i => (string)i.Tag == current?.Id) ?? fgBox.Items[0];
         var fgNote = Subtle(current?.Note ?? "");
@@ -250,20 +263,20 @@ public sealed partial class OptiScalerOptionsView : UserControl
             {
                 if (anrInGame is not null) return;
                 var added = await Library.AddAnrAsync(card);
-                if (added is { Success: false }) await Notice("ANR wasn't added", added.Message);
+                if (added is { Success: false }) await Notice(L.T("ANR wasn't added"), added.Message);
                 return;
             }
             if (anrInGame is not null)
             {
                 // Another frame generation: ANR comes out first (plain OptiScaler), then the chosen mode is written.
                 var removed = await Library.RemoveAnrAsync(card);
-                if (removed is { Success: false }) { await Notice("ANR wasn't removed", removed.Message); return; }
+                if (removed is { Success: false }) { await Notice(L.T("ANR wasn't removed"), removed.Message); return; }
             }
             await Save(card, OptiScalerOptions.FrameGenSettings(modes.First(m => m.Id == id)));
         };
         body.Children.Add(Group(WithGuide(fgBox, catalog.Guides.FrameGen, modes.Select(m => (m.Id, m.Label)), gpu),
             anrInGame is null ? fgNote : null, anrHint is null ? null : Subtle(anrHint),
-            card.Suggestions?.HiddenFrameGen.Count > 0 ? Subtle("Some modes are hidden because the OptiScaler wiki says they don't work for this game.") : null));
+            card.Suggestions?.HiddenFrameGen.Count > 0 ? Subtle(L.T("Some modes are hidden because the OptiScaler wiki says they don't work for this game.")) : null));
         if (anrInGame is not null) body.Children.Add(AnrSection(card, anrInGame));
 
         if (ProviderOptions(card, ini, "framegen") is { } fgModel) body.Children.Add(fgModel);
@@ -287,15 +300,15 @@ public sealed partial class OptiScalerOptionsView : UserControl
             more.Children.Add(DlssSection(card, ini, gpu!));
 
         // ---- FSR 4 (INT8) ----
-        if (int8Shown && !onScaler)
+        if (int8Shown && !onScaler && CommunityFsr4.InUse(manifest) is null)
             more.Children.Add(Fsr4Section(card, gpu!, ini, manifest, communityName, currentUpscaler == HelixSr.ChoiceId));
 
         more.Children.Add(Subtle(inGamePick is null
-            ? "This game has no DLSS, FSR or XeSS in its menu that Upshift knows of, so OptiScaler may have nothing to replace. Load a save, then press Insert to check."
-            : "To check: load a save, then press Insert for OptiScaler's menu."));
+            ? L.T("This game has no DLSS, FSR or XeSS in its menu that Upshift knows of, so OptiScaler may have nothing to replace. Load a save, then press Insert to check.")
+            : L.T("To check: load a save, then press Insert for OptiScaler's menu.")));
 
         var panel = new StackPanel { Spacing = 8 };
-        panel.Children.Add(new TextBlock { Text = "OptiScaler options", FontWeight = FontWeights.SemiBold });
+        panel.Children.Add(new TextBlock { Text = L.T("OptiScaler options"), FontWeight = FontWeights.SemiBold });
         panel.Children.Add(new Border
         {
             CornerRadius = new CornerRadius(8),
@@ -314,7 +327,7 @@ public sealed partial class OptiScalerOptionsView : UserControl
     private static FrameworkElement Card2(string title, UIElement body)
     {
         var panel = new StackPanel { Spacing = 8 };
-        panel.Children.Add(new TextBlock { Text = title, FontWeight = FontWeights.SemiBold });
+        panel.Children.Add(new TextBlock { Text = L.T(title), FontWeight = FontWeights.SemiBold });
         panel.Children.Add(new Border
         {
             CornerRadius = new CornerRadius(8), Padding = new Thickness(16, 14, 16, 14), Background = Res("CardSurfaceBrush"),
@@ -325,6 +338,9 @@ public sealed partial class OptiScalerOptionsView : UserControl
 
     /// <summary>Games whose switch back from HelixSR was tried this session (tried once, so a failure can't loop).</summary>
     private static readonly HashSet<string> HelixFallbackTried = new();
+
+    private static string? FsrFileOverride(InstallManifest manifest) => manifest.Overrides?
+        .FirstOrDefault(o => o.Kind == OptiScalerOptions.Fsr411bKind || o.Kind.StartsWith(CommunityFsr4.KindPrefix, StringComparison.Ordinal))?.Path;
 
     /// <summary>The game is set to HelixSR but its files are missing: back to its previous upscaler; the Library says so.</summary>
     private async Task SwitchBackFromHelixAsync(GameCardViewModel card)
@@ -348,8 +364,8 @@ public sealed partial class OptiScalerOptionsView : UserControl
         var items = models.Select(m => m.Available
             ? DescribedItem(m.Id, m.Label, guide.Rows.FirstOrDefault(r => r.Id == m.Id)?.TextFor(gpu.Vendor, gpu.Generation))
             : LockedItem(m.Id, m.Label, canUpdateDlss ? () => UpdateDlss!(card) : null)).ToList();
-        items.Add(Item("advanced", "Advanced (one model per quality mode)"));
-        var box = Combo("DLSS model", items);
+        items.Add(Item("advanced", L.T("Advanced (one model per quality mode)")));
+        var box = Combo(L.T("DLSS model"), items);
         box.SelectedItem = items.FirstOrDefault(i => (string)i.Tag == currentId) ?? items[0];
 
         var note = Subtle(models.FirstOrDefault(m => m.Id == currentId)?.Note ?? "");
@@ -372,7 +388,7 @@ public sealed partial class OptiScalerOptionsView : UserControl
             if (id == "advanced")
             {
                 advanced.Visibility = Visibility.Visible;
-                note.Text = "Pick a model for each quality mode below.";
+                note.Text = L.T("Pick a model for each quality mode below.");
                 return;
             }
             await Save(card, models.First(m => m.Id == id).Settings);
@@ -381,20 +397,20 @@ public sealed partial class OptiScalerOptionsView : UserControl
         var dlssFile = card.Info.Upscalers.FirstOrDefault(u => u.FileName.Equals("nvngx_dlss.dll", StringComparison.OrdinalIgnoreCase))?.Version;
         FrameworkElement? locked = null;
         if (dlssFile is null)
-            locked = Subtle("This game has no DLSS file of its own.");
+            locked = Subtle(L.T("This game has no DLSS file of its own."));
         else if (models.Any(m => !m.Available))
         {
             var text = Subtle($"This game has DLSS {dlssFile}, which is too old for the DLSS 4 and 4.5 models. Update its DLSS file to unlock them.");
             if (canUpdateDlss)
             {
-                var link = new HyperlinkButton { Content = "Update DLSS to unlock", Padding = new Thickness(0), FontSize = 12 };
+                var link = new HyperlinkButton { Content = L.T("Update DLSS to unlock"), Padding = new Thickness(0), FontSize = 12 };
                 link.Click += async (_, _) => await UpdateDlss!(card);
                 locked = Group(text, link);
             }
             else locked = text;
         }
         return Group(WithGuide(box, guide, models.Select(m => (m.Id, m.Label)), gpu), note, advanced, locked,
-            Subtle("If you've set a DLSS override for this game in the NVIDIA App, the app's setting may be used instead of this one."));
+            Subtle(L.T("If you've set a DLSS override for this game in the NVIDIA App, the app's setting may be used instead of this one.")));
     }
 
     /// <summary>
@@ -404,17 +420,17 @@ public sealed partial class OptiScalerOptionsView : UserControl
     private static ComboBoxItem LockedItem(string id, string label, Func<Task>? unlock)
     {
         var content = new StackPanel { Spacing = 1, Opacity = 0.9 };
-        content.Children.Add(new TextBlock { Text = label, Foreground = Res("SubtleTextBrush") });
+        content.Children.Add(new TextBlock { Text = L.T(label), Foreground = Res("SubtleTextBrush") });
         if (unlock is not null)
         {
-            var link = new HyperlinkButton { Content = "Update DLSS to unlock", Padding = new Thickness(0), FontSize = 12 };
+            var link = new HyperlinkButton { Content = L.T("Update DLSS to unlock"), Padding = new Thickness(0), FontSize = 12 };
             Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(link, $"Update DLSS to unlock {label}");
             link.Click += async (_, _) => await unlock();
             content.Children.Add(link);
         }
         else
         {
-            content.Children.Add(new TextBlock { Text = "Needs a newer DLSS file in the game", FontSize = 12, Foreground = Res("SubtleTextBrush") });
+            content.Children.Add(new TextBlock { Text = L.T("Needs a newer DLSS file in the game"), FontSize = 12, Foreground = Res("SubtleTextBrush") });
         }
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(content, $"{label} (locked)");
         return new ComboBoxItem { Tag = id, Content = content };
@@ -427,7 +443,7 @@ public sealed partial class OptiScalerOptionsView : UserControl
         var boxes = new Dictionary<string, ComboBox>();
         foreach (var mode in OptiScalerOptions.QualityModes)
         {
-            var items = new List<ComboBoxItem> { Item("0", "Game default") };
+            var items = new List<ComboBoxItem> { Item("0", L.T("Game default")) };
             items.AddRange(presets.Select(p => Item(p.Value.ToString(),
                 OptiScalerOptions.PresetAvailable(p, gameDlss) ? $"{p.Name} — {p.Note}" : $"{p.Name} — update this game's DLSS file to unlock",
                 OptiScalerOptions.PresetAvailable(p, gameDlss))));
@@ -482,11 +498,11 @@ public sealed partial class OptiScalerOptionsView : UserControl
         var toggle = new ToggleSwitch { Header = "FSR 4", IsOn = inUse != Fsr4Source.Off };
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(toggle, "FSR 4");
 
-        var source = new ComboBox { Header = "Source", MinWidth = 280, HorizontalAlignment = HorizontalAlignment.Left };
-        foreach (var (s, label) in offered) source.Items.Add(new ComboBoxItem { Content = label, Tag = s });
+        var source = new ComboBox { Header = L.T("Source"), MinWidth = 280, HorizontalAlignment = HorizontalAlignment.Left };
+        foreach (var (s, label) in offered) source.Items.Add(new ComboBoxItem { Content = L.T(label), Tag = s });
         var shown = inUse != Fsr4Source.Off ? inUse : preferred;
         source.SelectedItem = source.Items.OfType<ComboBoxItem>().FirstOrDefault(i => (Fsr4Source)i.Tag == shown) ?? source.Items[0];
-        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(source, "FSR 4 source");
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(source, L.T("FSR 4 source"));
 
         Fsr4Source Chosen() => source.SelectedItem is ComboBoxItem { Tag: Fsr4Source s } ? s : Fsr4Source.BuiltIn;
 
@@ -540,8 +556,8 @@ public sealed partial class OptiScalerOptionsView : UserControl
         };
 
         var watermarkOn = string.Equals(ini.Get("FSR", "Fsr4EnableWatermark"), "true", StringComparison.OrdinalIgnoreCase);
-        var watermark = new ToggleSwitch { Header = "Show FSR 4 watermark", IsOn = watermarkOn };
-        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(watermark, "Show FSR 4 watermark");
+        var watermark = new ToggleSwitch { Header = L.T("Show FSR 4 watermark"), IsOn = watermarkOn };
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(watermark, L.T("Show FSR 4 watermark"));
         watermark.Toggled += async (_, _) =>
         {
             if (_building) return;
@@ -550,28 +566,28 @@ public sealed partial class OptiScalerOptionsView : UserControl
 
         return Group(
             toggle,
-            helixActive ? Subtle("HelixSR is the upscaler now. Turning FSR 4 on switches the upscaler from HelixSR to FSR 4, because both use OptiScaler's FSR slot.") : null,
+            helixActive ? Subtle(L.T("HelixSR is the upscaler now. Turning FSR 4 on switches the upscaler from HelixSR to FSR 4, because both use OptiScaler's FSR slot.")) : null,
             // The modified files are the advanced choice: the picker sits under "Advanced", open while a file is in use.
             offered.Count > 1
                 ? new Expander
                 {
-                    Header = "Advanced: modified FSR 4 files", Content = source, IsExpanded = inUse is Fsr4Source.File411b or Fsr4Source.File402c,
+                    Header = L.T("Advanced: modified FSR 4 files"), Content = source, IsExpanded = inUse is Fsr4Source.File411b or Fsr4Source.File402c,
                     HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Left
                 }
                 : null,
             Subtle(Explain()),
-            inUse != Fsr4Source.Off ? Subtle("In use: " + OptiScalerOptions.Fsr4Label(inUse, inUseVersion)!["FSR 4: ".Length..]) : null,
+            inUse != Fsr4Source.Off ? Subtle(L.T("In use: ") + OptiScalerOptions.Fsr4Label(inUse, inUseVersion)!["FSR 4: ".Length..]) : null,
             official switch
             {
                 OfficialFsr4.Ready => Subtle(AmdOfficialFsr4.ReadyLine),
                 OfficialFsr4.DriverTooOld or OfficialFsr4.DriverUnknown => Subtle(AmdOfficialFsr4.UpdateDriverLine + "."),
                 _ => amd && file402 is null && (gpu.Generation == "RDNA 1" || gpu.IsIntegrated)
-                    ? Subtle("Cards AMD's FSR 4.1 doesn't cover can use a modified file: add one in Settings, under Advanced.")
+                    ? Subtle(L.T("Cards AMD's FSR 4.1 doesn't cover can use a modified file: add one in Settings, under Advanced."))
                     : null
             },
-            Subtle("With it on, pick FSR 4 as the upscaler above."),
+            Subtle(L.T("With it on, pick FSR 4 as the upscaler above.")),
             watermark,
-            Subtle("Takes effect after restarting the game. The watermark shows whether FSR 4 or the FSR 3 fallback is really running."));
+            Subtle(L.T("Takes effect after restarting the game. The watermark shows whether FSR 4 or the FSR 3 fallback is really running.")));
     }
 
     /// <summary>
@@ -582,15 +598,15 @@ public sealed partial class OptiScalerOptionsView : UserControl
     private FrameworkElement Fsr4ModelSection(GameCardViewModel card, IniFile ini, GpuInfo? gpu)
     {
         if (!Fsr4Models.Supported(ini))
-            return Group(new TextBlock { Text = "FSR 4 model" }, Subtle(Services.TestBuilds.NeedsNewerText("FSR 4 model choice")));
+            return Group(new TextBlock { Text = L.T("FSR 4 model") }, Subtle(Services.TestBuilds.NeedsNewerText("FSR 4 model choice")));
         var api = card.Info.Api;
         var offered = Fsr4Models.Offered(gpu, api, ini);
         var current = Fsr4Models.Current(ini);
-        var box = Combo("FSR 4 model", offered.Select(c => Item(c.ToString(), Fsr4Models.Label(c))));
-        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(box, "FSR 4 model");
+        var box = Combo(L.T("FSR 4 model"), offered.Select(c => Item(c.ToString(), Fsr4Models.Label(c))));
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(box, L.T("FSR 4 model"));
         // A model set in OptiScaler's own menu that isn't offered here is still shown as it is.
-        if (current is { } set && !offered.Contains(set)) box.Items.Add(Item(set.ToString(), Fsr4Models.Label(set) + " (set in OptiScaler's menu)"));
-        if (current is null) box.Items.Add(Item("other", "Set in OptiScaler's menu"));
+        if (current is { } set && !offered.Contains(set)) box.Items.Add(Item(set.ToString(), Fsr4Models.Label(set) + L.T(" (set in OptiScaler's menu)")));
+        if (current is null) box.Items.Add(Item("other", L.T("Set in OptiScaler's menu")));
         var selected = current?.ToString() ?? "other";
         box.SelectedItem = box.Items.OfType<ComboBoxItem>().FirstOrDefault(i => (string)i.Tag == selected) ?? box.Items[0];
         box.SelectionChanged += async (_, _) =>
@@ -598,7 +614,7 @@ public sealed partial class OptiScalerOptionsView : UserControl
             if (_building || box.SelectedItem is not ComboBoxItem { Tag: string tag } || !Enum.TryParse<Fsr4ModelChoice>(tag, out var choice)) return;
             if (Fsr4Models.Value(choice, gpu, api, ini) is { } value) await Save(card, Fsr4Models.Settings(value));
         };
-        return Group(box, offered.Contains(Fsr4ModelChoice.Lite) ? Subtle(Fsr4Models.Hint) : null);
+        return Group(box, Subtle(Fsr4Models.Hint));
     }
 
     /// <summary>
@@ -617,20 +633,20 @@ public sealed partial class OptiScalerOptionsView : UserControl
         {
             // No Minimum/Maximum: the NumberBox clamps to them itself (an empty box or 0 came back as 1). The range is
             // applied in ValueChanged instead.
-            PlaceholderText = "No cap", Width = 140,
+            PlaceholderText = L.T("No cap"), Width = 140,
             SpinButtonPlacementMode = NumberBoxSpinButtonPlacementMode.Hidden, AcceptsExpression = false,
             ValidationMode = NumberBoxValidationMode.InvalidInputOverwritten,
             Value = saved ?? double.NaN
         };
         var hint = Subtle("");
-        var tooHigh = new TextBlock { FontSize = 12, TextWrapping = TextWrapping.Wrap, Text = "This is higher than your screen can show, so it won't have much effect." };
+        var tooHigh = new TextBlock { FontSize = 12, TextWrapping = TextWrapping.Wrap, Text = L.T("This is higher than your screen can show, so it won't have much effect.") };
         var clear = new Button
         {
             Content = new FontIcon { Glyph = "\uE711", FontSize = 11 }, Padding = new Thickness(8, 7, 8, 7),
             VerticalAlignment = VerticalAlignment.Center
         };
-        ToolTipService.SetToolTip(clear, "Clear (no cap)");
-        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(clear, "Clear the frame cap");
+        ToolTipService.SetToolTip(clear, L.T("Clear (no cap)"));
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(clear, L.T("Clear the frame cap"));
         clear.Click += async (_, _) =>
         {
             _building = true;
@@ -679,10 +695,10 @@ public sealed partial class OptiScalerOptionsView : UserControl
         ComboBox? screens = null;
         if (displays.Count > 1)
         {
-            screens = new ComboBox { Header = "Screen the game runs on", MinWidth = 320, HorizontalAlignment = HorizontalAlignment.Left };
+            screens = new ComboBox { Header = L.T("Screen the game runs on"), MinWidth = 320, HorizontalAlignment = HorizontalAlignment.Left };
             foreach (var d in displays) screens.Items.Add(new ComboBoxItem { Content = d.Label, Tag = d.DeviceName });
             screens.SelectedItem = screens.Items.OfType<ComboBoxItem>().FirstOrDefault(i => (string)i.Tag == display?.DeviceName);
-            Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(screens, "Screen the game runs on");
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(screens, L.T("Screen the game runs on"));
             screens.SelectionChanged += (_, _) =>
             {
                 if (_building || screens.SelectedItem is not ComboBoxItem { Tag: string device }) return;
@@ -705,7 +721,7 @@ public sealed partial class OptiScalerOptionsView : UserControl
         };
 
         var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, Children = { number, clear } };
-        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(number, "Frame cap in frames per second, empty for no cap");
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(number, L.T("Frame cap in frames per second, empty for no cap"));
         row.Loaded += (_, _) => watch.Start();
         row.Unloaded += (_, _) => watch.Stop();
         Refresh();
@@ -722,7 +738,7 @@ public sealed partial class OptiScalerOptionsView : UserControl
             hint,
             tooHigh,
             Subtle("Uses OptiScaler's own limiter, which works through Reflex: the game must support Reflex (on AMD and Intel cards OptiScaler's fakenvapi stands in for it). " +
-                   "With frame generation on, the cap is the final frame rate you see, generated frames included. Takes effect after restarting the game."));
+                   L.T("With frame generation on, the cap is the final frame rate you see, generated frames included. Takes effect after restarting the game.")));
     }
 
     /// <summary>OptiScaler's FPS counter ([Menu] ShowFps), next to the frame cap.</summary>
@@ -742,23 +758,23 @@ public sealed partial class OptiScalerOptionsView : UserControl
             {
                 await ShowDialog(new ContentDialog
                 {
-                    Title = toggle.IsOn ? "OptiPatcher wasn't added" : "OptiPatcher wasn't removed",
+                    Title = toggle.IsOn ? L.T("OptiPatcher wasn't added") : L.T("OptiPatcher wasn't removed"),
                     Content = new TextBlock { Text = result?.Message ?? Library.StatusText, TextWrapping = TextWrapping.Wrap },
-                    CloseButtonText = "OK", XamlRoot = XamlRoot
+                    CloseButtonText = L.T("OK"), XamlRoot = XamlRoot
                 });
                 Build();
             }
         };
-        var link = new HyperlinkButton { Content = "Supported games", NavigateUri = new Uri(OptiPatcher.GameSupportUrl), Padding = new Thickness(0) };
+        var link = new HyperlinkButton { Content = L.T("Supported games"), NavigateUri = new Uri(OptiPatcher.GameSupportUrl), Padding = new Thickness(0) };
         return Group(toggle,
             Subtle("The OptiScaler team's plugin that gives supported games DLSS inputs without spoofing, mainly for AMD and Intel cards. " +
-                   "It does nothing in other games. Takes effect after restarting the game."), link);
+                   L.T("It does nothing in other games. Takes effect after restarting the game.")), link);
     }
 
     private FrameworkElement FpsCounterSection(GameCardViewModel card, IniFile ini)
     {
-        var toggle = new ToggleSwitch { Header = "Show FPS counter", IsOn = OptiScalerOptions.FpsCounterOn(ini) };
-        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(toggle, "Show FPS counter");
+        var toggle = new ToggleSwitch { Header = L.T("Show FPS counter"), IsOn = OptiScalerOptions.FpsCounterOn(ini) };
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(toggle, L.T("Show FPS counter"));
         toggle.Toggled += async (_, _) =>
         {
             if (_building) return;
@@ -766,7 +782,7 @@ public sealed partial class OptiScalerOptionsView : UserControl
         };
         return Group(toggle,
             Subtle("OptiScaler's frame-rate counter in a corner of the game. It helps you see what the game runs at before choosing a cap. " +
-                   "Page Up shows or hides it while playing. Takes effect after restarting the game."));
+                   L.T("Page Up shows or hides it while playing. Takes effect after restarting the game.")));
     }
 
     /// <summary>
@@ -805,9 +821,9 @@ public sealed partial class OptiScalerOptionsView : UserControl
             if (ShowDialog is not null)
                 await ShowDialog(new ContentDialog
                 {
-                    Title = "Nothing was changed",
-                    Content = new TextBlock { Text = "A pretend graphics card is set in Settings > Developer options, so OptiScaler settings aren't changed. Turn it off to change them.", TextWrapping = TextWrapping.Wrap },
-                    CloseButtonText = "OK",
+                    Title = L.T("Nothing was changed"),
+                    Content = new TextBlock { Text = L.T("A pretend graphics card is set in Settings > Developer options, so OptiScaler settings aren't changed. Turn it off to change them."), TextWrapping = TextWrapping.Wrap },
+                    CloseButtonText = L.T("OK"),
                     XamlRoot = XamlRoot
                 });
             Build();
@@ -819,9 +835,9 @@ public sealed partial class OptiScalerOptionsView : UserControl
         {
             await ShowDialog(new ContentDialog
             {
-                Title = "The setting wasn't saved",
+                Title = L.T("The setting wasn't saved"),
                 Content = new TextBlock { Text = result.Message, TextWrapping = TextWrapping.Wrap },
-                CloseButtonText = "OK",
+                CloseButtonText = L.T("OK"),
                 XamlRoot = XamlRoot
             });
             Build();
@@ -838,12 +854,12 @@ public sealed partial class OptiScalerOptionsView : UserControl
         var onTest = Services.TestBuilds.OnTestBuild(manifest);
         var why = Services.TestBuilds.WhyNot(card.Info, manifest);
         var stable = Services.TestBuilds.StableVersion;
-        var box = Combo("OptiScaler version", new[]
+        var box = Combo(L.T("OptiScaler version"), new[]
         {
             Item("stable", $"Stable ({stable.TrimStart('v')})"),
-            Item("test", "Test build" + (Services.TestBuilds.Newest is { } n ? $" ({OptiScalerOptions.TestBuildText(n.Tag, null, null).Replace("test build · ", "")})" : ""))
+            Item("test", L.T("Test build") + (Services.TestBuilds.Newest is { } n ? $" ({OptiScalerOptions.TestBuildText(n.Tag, null, null).Replace("test build · ", "")})" : ""))
         });
-        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(box, "OptiScaler version");
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(box, L.T("OptiScaler version"));
         box.SelectedIndex = onTest ? 1 : 0;
         box.IsEnabled = why is null && AppServices.PretendGpu is null && manifest.ComponentId is var id
                         && (onTest || id == AppServices.OptiScaler.Id);
@@ -851,53 +867,53 @@ public sealed partial class OptiScalerOptionsView : UserControl
         {
             if (_building || Library is null || box.SelectedItem is not ComboBoxItem { Tag: string tag }) return;
             var result = tag == "test" ? (onTest ? null : await Library.UseTestBuildAsync(card)) : (onTest ? await Library.UseStableAsync(card) : null);
-            if (result is { Success: false }) await Notice("OptiScaler wasn't changed", result.Message);
+            if (result is { Success: false }) await Notice(L.T("OptiScaler wasn't changed"), result.Message);
         };
         var panel = new StackPanel { Spacing = 6 };
         panel.Children.Add(box);
         if (onTest)
         {
             panel.Children.Add(Subtle($"OptiScaler {Services.TestBuilds.Text(manifest.Version, card.Info.TargetDir, manifest.ProxyName)}"
-                                      + (Services.TestBuilds.IsHeld(card.Info) ? " · kept on this build" : "")));
+                                      + (Services.TestBuilds.IsHeld(card.Info) ? L.T(" · kept on this build") : "")));
             var buttons = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
             if (Services.TestBuilds.PreviousOf(manifest.Version) is { } previous)
             {
-                var back = new Button { Content = "Go back to previous test build", IsEnabled = AppServices.PretendGpu is null };
-                ToolTipService.SetToolTip(back, OptiScalerOptions.TestBuildText(previous.Version, previous.AssetName, null) + ", kept in Upshift's folder");
-                Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(back, "Go back to previous test build");
+                var back = new Button { Content = L.T("Go back to previous test build"), IsEnabled = AppServices.PretendGpu is null };
+                ToolTipService.SetToolTip(back, OptiScalerOptions.TestBuildText(previous.Version, previous.AssetName, null) + L.T(", kept in Upshift's folder"));
+                Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(back, L.T("Go back to previous test build"));
                 back.Click += async (_, _) =>
                 {
                     if (Library is null) return;
                     var result = await Library.PreviousTestBuildAsync(card);
-                    if (result is { Success: false }) await Notice("OptiScaler wasn't changed", result.Message);
+                    if (result is { Success: false }) await Notice(L.T("OptiScaler wasn't changed"), result.Message);
                 };
                 buttons.Children.Add(back);
             }
             if (Services.TestBuilds.IsHeld(card.Info) || (Services.TestBuilds.Newest is { } newest && string.CompareOrdinal(manifest.Version, newest.Tag) < 0))
             {
-                var newestButton = new Button { Content = "Use the newest test build", IsEnabled = AppServices.PretendGpu is null };
-                Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(newestButton, "Use the newest test build");
+                var newestButton = new Button { Content = L.T("Use the newest test build"), IsEnabled = AppServices.PretendGpu is null };
+                Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(newestButton, L.T("Use the newest test build"));
                 newestButton.Click += async (_, _) =>
                 {
                     if (Library is null) return;
                     var result = await Library.UseTestBuildAsync(card);
-                    if (result is { Success: false }) await Notice("OptiScaler wasn't changed", result.Message);
+                    if (result is { Success: false }) await Notice(L.T("OptiScaler wasn't changed"), result.Message);
                 };
                 buttons.Children.Add(newestButton);
             }
-            var toStable = new Button { Content = "Back to Stable", IsEnabled = AppServices.PretendGpu is null };
-            Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(toStable, "Back to Stable");
+            var toStable = new Button { Content = L.T("Back to Stable"), IsEnabled = AppServices.PretendGpu is null };
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(toStable, L.T("Back to Stable"));
             toStable.Click += async (_, _) =>
             {
                 if (Library is null) return;
                 var result = await Library.UseStableAsync(card);
-                if (result is { Success: false }) await Notice("OptiScaler wasn't changed", result.Message);
+                if (result is { Success: false }) await Notice(L.T("OptiScaler wasn't changed"), result.Message);
             };
             buttons.Children.Add(toStable);
             panel.Children.Add(buttons);
         }
         else if (why is not null) panel.Children.Add(Subtle(why));
-        else panel.Children.Add(Subtle("Test builds keep your settings that exist in both versions; Back to Stable undoes the move."));
+        else panel.Children.Add(Subtle(L.T("Test builds keep your settings that exist in both versions; Back to Stable undoes the move.")));
         return panel;
     }
 
@@ -911,46 +927,46 @@ public sealed partial class OptiScalerOptionsView : UserControl
         panel.Children.Add(new TextBlock { Text = Anr.InGameHint + ".", TextWrapping = TextWrapping.Wrap, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold });
         var date = anr.Released is { } r ? $" · released {r.LocalDateTime:d MMM yyyy}" : "";
         var held = Services.AnrGames.IsHeld(card.Info);
-        panel.Children.Add(Subtle($"ANR {Anr.ShortVersion(anr.Version)}{date}" + (held ? " · kept on this version" : "")));
+        panel.Children.Add(Subtle($"ANR {Anr.ShortVersion(anr.Version)}{date}" + (held ? L.T(" · kept on this version") : "")));
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
         var pretend = AppServices.PretendGpu is not null;
         if (Services.AnrGames.PreviousOf(anr.Version) is { } previous)
         {
-            var back = new Button { Content = "Go back to previous ANR version", IsEnabled = !pretend };
+            var back = new Button { Content = L.T("Go back to previous ANR version"), IsEnabled = !pretend };
             ToolTipService.SetToolTip(back, $"ANR {Anr.ShortVersion(previous.Version)}, kept in Upshift's folder");
-            Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(back, "Go back to previous ANR version");
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(back, L.T("Go back to previous ANR version"));
             back.Click += async (_, _) =>
             {
                 if (Library is null) return;
                 var result = await Library.AnrGoBackAsync(card);
-                if (result is { Success: false }) await Notice("ANR wasn't changed", result.Message);
+                if (result is { Success: false }) await Notice(L.T("ANR wasn't changed"), result.Message);
             };
             buttons.Children.Add(back);
         }
         if (held || (Services.AnrGames.Newest is { } newest && Anr.BuildNumber(newest.Tag) > Anr.BuildNumber(anr.Version)))
         {
-            var newestButton = new Button { Content = "Use the newest ANR", IsEnabled = !pretend };
-            Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(newestButton, "Use the newest ANR");
+            var newestButton = new Button { Content = L.T("Use the newest ANR"), IsEnabled = !pretend };
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(newestButton, L.T("Use the newest ANR"));
             newestButton.Click += async (_, _) =>
             {
                 if (Library is null) return;
                 var result = await Library.AddAnrAsync(card);
-                if (result is { Success: false }) await Notice("ANR wasn't updated", result.Message);
+                if (result is { Success: false }) await Notice(L.T("ANR wasn't updated"), result.Message);
             };
             buttons.Children.Add(newestButton);
         }
-        var switchBack = new Button { Content = "Switch back", IsEnabled = !pretend };
-        ToolTipService.SetToolTip(switchBack, "Takes ANR out: plain OptiScaler again, exactly as before");
-        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(switchBack, "Switch back to plain OptiScaler");
+        var switchBack = new Button { Content = L.T("Switch back"), IsEnabled = !pretend };
+        ToolTipService.SetToolTip(switchBack, L.T("Takes ANR out: plain OptiScaler again, exactly as before"));
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(switchBack, L.T("Switch back to plain OptiScaler"));
         switchBack.Click += async (_, _) =>
         {
             if (Library is null) return;
             var result = await Library.RemoveAnrAsync(card);
-            if (result is { Success: false }) await Notice("ANR wasn't removed", result.Message);
+            if (result is { Success: false }) await Notice(L.T("ANR wasn't removed"), result.Message);
         };
         buttons.Children.Add(switchBack);
         panel.Children.Add(buttons);
-        panel.Children.Add(Subtle("ANR is a beta from a third party and may crash or freeze games. Problems: github.com/apex-compute/ANR/issues"));
+        panel.Children.Add(Subtle(L.T("ANR is a beta from a third party and may crash or freeze games. Problems: github.com/apex-compute/ANR/issues")));
         return panel;
     }
 
@@ -959,20 +975,20 @@ public sealed partial class OptiScalerOptionsView : UserControl
         if (ShowDialog is null) return;
         await ShowDialog(new ContentDialog
         {
-            XamlRoot = XamlRoot, Title = title, CloseButtonText = "OK",
+            XamlRoot = XamlRoot, Title = L.T(title), CloseButtonText = L.T("OK"),
             Content = new TextBlock { Text = Helpers.ScreenText.Clean(text), TextWrapping = TextWrapping.Wrap, IsTextSelectionEnabled = true }
         });
     }
 
     private static ComboBox Combo(string header, IEnumerable<ComboBoxItem> items)
     {
-        var box = new ComboBox { Header = header, MinWidth = 320, HorizontalAlignment = HorizontalAlignment.Left };
+        var box = new ComboBox { Header = L.T(header), MinWidth = 320, HorizontalAlignment = HorizontalAlignment.Left };
         foreach (var item in items) box.Items.Add(item);
         return box;
     }
 
     private static ComboBoxItem Item(string id, string label, bool enabled = true) =>
-        new() { Tag = id, Content = label, IsEnabled = enabled };
+        new() { Tag = id, Content = L.T(label), IsEnabled = enabled };
 
     /// <summary>An option with a short grey description under its name.</summary>
     private static ComboBoxItem DescribedItem(string id, string label, string? description, bool enabled = true)
@@ -980,7 +996,7 @@ public sealed partial class OptiScalerOptionsView : UserControl
         if (description is null) return Item(id, label, enabled);
         var content = new StackPanel { Spacing = 1 };
         content.Children.Add(new TextBlock { Text = label });
-        content.Children.Add(new TextBlock { Text = description, FontSize = 12, Foreground = Res("SubtleTextBrush"), TextWrapping = TextWrapping.Wrap, MaxWidth = 420 });
+        content.Children.Add(new TextBlock { Text = L.T(description), FontSize = 12, Foreground = Res("SubtleTextBrush"), TextWrapping = TextWrapping.Wrap, MaxWidth = 420 });
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(content, label);
         return new ComboBoxItem { Tag = id, Content = content, IsEnabled = enabled };
     }
@@ -1002,7 +1018,7 @@ public sealed partial class OptiScalerOptionsView : UserControl
         IEnumerable<(string Id, string Label)> offered, GpuInfo? gpu, Func<string, string>? fill = null)
     {
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(control, label);
-        var labelBlock = new TextBlock { Text = label, VerticalAlignment = VerticalAlignment.Center };
+        var labelBlock = new TextBlock { Text = L.T(label), VerticalAlignment = VerticalAlignment.Center };
         if (guide.Rows.Count == 0) return new StackPanel { Spacing = 6, Children = { labelBlock, control } };
         var flyout = new Flyout
         {
@@ -1015,8 +1031,8 @@ public sealed partial class OptiScalerOptionsView : UserControl
             }
         };
         var link = new HyperlinkButton { Content = "?", Padding = new Thickness(6, 0, 6, 0), FontSize = 13, FontWeight = FontWeights.SemiBold };
-        ToolTipService.SetToolTip(link, "Which one should I pick?");
-        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(link, "Which one should I pick?");
+        ToolTipService.SetToolTip(link, L.T("Which one should I pick?"));
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(link, L.T("Which one should I pick?"));
         link.Click += (_, _) => flyout.ShowAt(link);
 
         // The label and the link share one line above the control, so a wide dropdown doesn't squeeze the link.
@@ -1043,7 +1059,7 @@ public sealed partial class OptiScalerOptionsView : UserControl
         {
             var block = new TextBlock
             {
-                Text = text, TextWrapping = TextWrapping.Wrap, FontSize = 13, MaxWidth = column == 0 ? 170 : double.PositiveInfinity,
+                Text = L.T(text), TextWrapping = TextWrapping.Wrap, FontSize = 13, MaxWidth = column == 0 ? 170 : double.PositiveInfinity,
                 FontWeight = strong ? FontWeights.SemiBold : FontWeights.Normal
             };
             if (subtle) block.Foreground = Res("SubtleTextBrush");

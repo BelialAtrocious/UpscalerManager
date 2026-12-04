@@ -19,6 +19,13 @@ public static class Ui
 
     public static SolidColorBrush Brush(string hex)
     {
+        var resource = hex.ToUpperInvariant() switch
+        {
+            "#ECEEF1" => "ChipSurfaceBrush", "#454850" => "ChipTextBrush",
+            "#5B5F67" => "SubtleTextBrush", "#8A2B12" or "#B3261E" => "WarningTextBrush",
+            "#0D5A44" or "#1F8A4C" => "SuccessTextBrush", _ => null
+        };
+        if (resource is not null && Microsoft.UI.Xaml.Application.Current?.Resources[resource] is SolidColorBrush shared) return shared;
         hex = hex.TrimStart('#');
         var r = byte.Parse(hex[..2], NumberStyles.HexNumber);
         var g = byte.Parse(hex[2..4], NumberStyles.HexNumber);

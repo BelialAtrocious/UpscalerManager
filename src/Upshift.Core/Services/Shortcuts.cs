@@ -11,7 +11,7 @@ namespace Upshift.Core.Services;
 /// </summary>
 public static class Shortcuts
 {
-    public const string ShortcutName = "Upshift.lnk";
+    public const string ShortcutName = AppIdentity.Name + ".lnk";
 
     /// <summary>The app ID Velopack gives an install: "velopack." plus the package id (the install folder's name).</summary>
     public static string AppId(string installRoot) => "velopack." + Path.GetFileName(installRoot.TrimEnd(Path.DirectorySeparatorChar));
@@ -25,7 +25,7 @@ public static class Shortcuts
     public static List<string> Ensure(string installRoot, IEnumerable<string> shortcutFolders, bool createMissing, string? uninstallKeyName)
     {
         var changed = new List<string>();
-        var exe = Path.Combine(installRoot, "current", "Upshift.exe");
+        var exe = Path.Combine(installRoot, "current", AppIdentity.ExecutableName);
         if (!File.Exists(exe)) return changed;
         var workDir = Path.GetDirectoryName(exe)!;
         var appId = AppId(installRoot);
@@ -129,7 +129,7 @@ public static class Shortcuts
             link.SetPath(target);
             link.SetWorkingDirectory(workDir);
             link.SetIconLocation(icon, 0);
-            link.SetDescription("Upshift");
+            link.SetDescription(AppIdentity.Name);
             var store = (IPropertyStore)link;
             var key = AllocKey();
             var value = AllocVariant();

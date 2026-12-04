@@ -78,7 +78,7 @@ public static class Program
     }
 
     private const string AfterUninstallArg = "--after-uninstall";
-    private const string CleanupCopyPrefix = "Upshift-uninstall-";
+    private const string CleanupCopyPrefix = "UpscalerManager-uninstall-";
 
     /// <summary>
     /// Runs inside the uninstaller, before it removes %LocalAppData%\Upshift.App. Velopack stops this hook after 30
@@ -100,7 +100,7 @@ public static class Program
                 // Shell start: the copy inherits no handles from the uninstaller, so it isn't waited for.
                 Process.Start(new ProcessStartInfo
                 {
-                    FileName = Path.Combine(copy, "Upshift.exe"),
+                    FileName = Path.Combine(copy, AppIdentity.ExecutableName),
                     Arguments = AfterUninstallArg,
                     WorkingDirectory = copy,
                     UseShellExecute = true
@@ -303,10 +303,16 @@ public static class Program
         MbIconInformation = 0x40, MbDefButton2 = 0x100, MbSetForeground = 0x10000, MbTopmost = 0x40000;
     private const int IdYes = 6, TimedOut = 32000;
 
-    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
-    private static extern int MessageBoxW(IntPtr hWnd, string text, string caption, uint type);
+    private static int MessageBoxW(IntPtr hWnd, string text, string caption, uint type) =>
+        NativeMessageBoxW(hWnd, Core.Localization.L.T(text), Core.Localization.L.T(caption), type);
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode, EntryPoint = "MessageBoxW")]
+    private static extern int NativeMessageBoxW(IntPtr hWnd, string text, string caption, uint type);
 
     // Exported by user32 since Windows XP; returns 32000 when it times out.
-    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
-    private static extern int MessageBoxTimeoutW(IntPtr hWnd, string text, string caption, uint type, ushort languageId, uint milliseconds);
+    private static int MessageBoxTimeoutW(IntPtr hWnd, string text, string caption, uint type, ushort languageId, uint milliseconds) =>
+        NativeMessageBoxTimeoutW(hWnd, Core.Localization.L.T(text), Core.Localization.L.T(caption), type, languageId, milliseconds);
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode, EntryPoint = "MessageBoxTimeoutW")]
+    private static extern int NativeMessageBoxTimeoutW(IntPtr hWnd, string text, string caption, uint type, ushort languageId, uint milliseconds);
 }

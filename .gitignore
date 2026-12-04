@@ -93,3 +93,6 @@ ehthumbs.db
 Desktop.ini
 $RECYCLE.BIN/
 .DS_Store
+# Local build tools and isolated test data.
+.tools/
+.scratch/

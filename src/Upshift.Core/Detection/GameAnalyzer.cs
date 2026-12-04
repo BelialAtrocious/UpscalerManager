@@ -117,19 +117,9 @@ public static class GameAnalyzer
             if (pe is not null)
             {
                 info.Is64Bit = pe.Is64Bit;
-                info.Api = ApiFromImports(pe.Imports);
             }
 
-            // Unity keeps the renderer in UnityPlayer.dll, not the tiny game exe.
-            var unityPlayer = Path.Combine(info.TargetDir!, "UnityPlayer.dll");
-            if (File.Exists(unityPlayer))
-            {
-                var unityPe = PeReader.TryRead(unityPlayer);
-                if (unityPe is not null) info.Api |= ApiFromImports(unityPe.Imports);
-            }
-
-            // Games using the DirectX 12 Agility SDK ship a D3D12 folder next to the exe.
-            if (Directory.Exists(Path.Combine(info.TargetDir!, "D3D12"))) info.Api |= GraphicsApi.D3D12;
+            info.Api = GraphicsApiDetector.Detect(exe, game.InstallDir);
 
             info.ExistingMods = ModDetector.Detect(info.TargetDir!);
             // An OptiScaler this app installed: are its files still as we left them?
@@ -156,6 +146,9 @@ public static class GameAnalyzer
     public static void RefreshQuick(GameInfo info)
     {
         Install.UpscalerFiles.RefreshVersions(info);
+        if (info.ExePath is { } exe && File.Exists(exe)
+            && (info.Api == GraphicsApi.None || Path.GetFileName(exe).ToLowerInvariant() is "witcher3.exe" or "rdr2.exe" or "cyberpunk2077.exe"))
+            info.Api = GraphicsApiDetector.Detect(exe, info.InstallDir);
         if (info.TargetDir is { } target && Directory.Exists(target))
         {
             info.ExistingMods = ModDetector.Detect(target);
@@ -177,7 +170,9 @@ public static class GameAnalyzer
 
         // The launcher's exe is only a suggestion (GOG lists REDprelauncher.exe for The Witcher 3, for example).
         var hint = game.ExePath is { } h && File.Exists(h) ? h : null;
-        if (hint is not null && IsTrustworthyHint(hint, upscalerDirs)) return hint;
+        if (hint is not null && IsTrustworthyHint(hint, upscalerDirs)
+            && !exes.Any(e => Path.GetFileName(e).Equals(Path.GetFileName(hint), StringComparison.OrdinalIgnoreCase)
+                && IsDx12Folder(Path.GetRelativePath(game.InstallDir, Path.GetDirectoryName(e)!)))) return hint;
 
         var candidates = new List<string>(exes);
         if (hint is not null && !candidates.Contains(hint, StringComparer.OrdinalIgnoreCase)) candidates.Add(hint);

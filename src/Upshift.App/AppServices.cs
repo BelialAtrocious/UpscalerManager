@@ -236,10 +236,10 @@ public static class AppInfo
         typeof(AppInfo).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion.Split('+')[0]
         ?? "1.0.0";
 
-    public static string UserAgent => $"Upshift/{Version}";
+    public static string UserAgent => $"UpscalerManager/{Version}";
 
     /// <summary>Where Upshift's releases are published; the installer and the app's own updates come from here.</summary>
-    public const string RepoUrl = "https://github.com/PCVGS-CA/Upshift";
+    public const string RepoUrl = AppIdentity.UpstreamUrl;
 
     /// <summary>The Assets folder next to Upshift.exe (logo and icons).</summary>
     public static string AssetsDir => Path.Combine(Core.Services.AppLocations.ExeDir, "Assets");

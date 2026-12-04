@@ -109,7 +109,7 @@ public sealed class Dlss5View : UserControl
         if (pretend)
             body.Children.Add(new InfoBar
             {
-                IsOpen = true, IsClosable = false, Severity = InfoBarSeverity.Informational, Title = "Preview",
+                IsOpen = true, IsClosable = false, Severity = InfoBarSeverity.Informational, Title = L.T("Preview"),
                 Message = $"Pretending this PC has an {gpu!.Name}. Nothing is installed or changed while this is on (Settings, developer options)."
             });
 
@@ -128,8 +128,8 @@ public sealed class Dlss5View : UserControl
         if (status.IsAmd && manifest?.Switch is null)
         {
             body.Children.Add(Line("\uE719", "AMD-NR (Neural Rendering on AMD) is in the Upscaler Store now: open it there and add it to this game.", "UpshiftAccentBrush"));
-            var open = new Button { Content = "Open the Upscaler Store" };
-            Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(open, "Open the Upscaler Store");
+            var open = new Button { Content = L.T("Open the Upscaler Store") };
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(open, L.T("Open the Upscaler Store"));
             open.Click += (_, _) => (App.MainAppWindow as MainWindow)?.ShowPage("store");
             body.Children.Add(open);
             Content = Wrap(body);
@@ -148,14 +148,14 @@ public sealed class Dlss5View : UserControl
         {
             body.Children.Add(Line(option.Status == NeuralStatus.Unavailable ? "" : "", option.Title,
                 option.Status == NeuralStatus.Unavailable ? "SubtleTextBrush" : "UpshiftAccentBrush", strong: true));
-            body.Children.Add(Subtle($"{gpu?.Name ?? "This PC's card"}: {option.Message}"));
+            body.Children.Add(Subtle($"{gpu?.Name ?? L.T("This PC's card")}: {option.Message}"));
         }
 
         if (!installedByUs)
         {
             body.Children.Add(Subtle(option.Backend is null
                 ? ""
-                : "DLSS 5 comes as a build of OptiScaler: install OptiScaler first, then switch it to the DLSS 5 build here."));
+                : L.T("DLSS 5 comes as a build of OptiScaler: install OptiScaler first, then switch it to the DLSS 5 build here.")));
             Content = Wrap(body);
             _building = false;
             return;
@@ -184,13 +184,13 @@ public sealed class Dlss5View : UserControl
         var nvidiaFile = backend.NeedsNvidiaDll ? ", copies in your DLSS 5 file" : "";
         body.Children.Add(Subtle(
             $"Replaces OptiScaler {manifest.Version} with {fork.Name} {fork.PinnedVersion}{nvidiaFile}, and keeps your OptiScaler settings. " +
-            "Switch back returns the game folder to exactly what it has now."));
+            L.T("Switch back returns the game folder to exactly what it has now.")));
         if (status.IsAmd && status.PreferredRuntime is { } runtime)
             body.Children.Add(Subtle($"Runtime: {runtime.Name}, chosen for your card, so the game won't ask on its first launch. You can change it after switching."));
 
         var button = ActionButton(new Button
         {
-            Content = "Switch to the DLSS 5 build of OptiScaler", Style = (Style)Application.Current.Resources["AccentButtonStyle"]
+            Content = L.T("Switch to the DLSS 5 build of OptiScaler"), Style = (Style)Application.Current.Resources["AccentButtonStyle"]
         }, status.CanSwitch && !pretend);
         button.Click += async (_, _) =>
         {
@@ -199,7 +199,7 @@ public sealed class Dlss5View : UserControl
             if (result is { Success: false }) await Message("The DLSS 5 build wasn't switched in", result.Message);
         };
         body.Children.Add(button);
-        if (pretend) body.Children.Add(Subtle("Switching is off during a preview."));
+        if (pretend) body.Children.Add(Subtle(L.T("Switching is off during a preview.")));
     }
 
     // ---------------- switched ----------------
@@ -213,8 +213,8 @@ public sealed class Dlss5View : UserControl
 
         // On / off, with the in-game hotkey beside it ([DlssNr] ToggleKey, a Windows key code).
         var enabled = Bool(ini?.Get(Dlss5.Section, "Enabled"));
-        var toggle = new ToggleSwitch { Header = "Neural Rendering", IsOn = enabled, IsEnabled = canEdit, OnContent = "On", OffContent = "Off" };
-        AutomationProperties.SetName(toggle, "Neural Rendering");
+        var toggle = new ToggleSwitch { Header = L.T("Neural Rendering"), IsOn = enabled, IsEnabled = canEdit, OnContent = L.T("On"), OffContent = L.T("Off") };
+        AutomationProperties.SetName(toggle, L.T("Neural Rendering"));
         toggle.Toggled += async (_, _) =>
         {
             if (_building) return;
@@ -247,9 +247,9 @@ public sealed class Dlss5View : UserControl
         {
             var newFork = GameUpdates.ComponentFor(newId);
             body.Children.Add(Line("", $"Upshift now uses {newFork.Name} for DLSS 5 instead of {installedFork.Name}, which it no longer updates.", "UpshiftAccentBrush", strong: true));
-            var move = ActionButton(new Button { Content = "Move to the new DLSS 5 build", Style = (Style)Application.Current.Resources["AccentButtonStyle"] },
+            var move = ActionButton(new Button { Content = L.T("Move to the new DLSS 5 build"), Style = (Style)Application.Current.Resources["AccentButtonStyle"] },
                 !pretend && status.CanSwitch);
-            AutomationProperties.SetName(move, "Move to the new DLSS 5 build");
+            AutomationProperties.SetName(move, L.T("Move to the new DLSS 5 build"));
             move.Click += async (_, _) =>
             {
                 if (Library is null) return;
@@ -258,7 +258,7 @@ public sealed class Dlss5View : UserControl
             };
             body.Children.Add(move);
             body.Children.Add(Subtle("Switches back to regular OptiScaler exactly, then to the new build with your DLSS 5 file. " +
-                                     "Neural Rendering on or off, the hotkey and the sliders are kept."));
+                                     L.T("Neural Rendering on or off, the hotkey and the sliders are kept.")));
             foreach (var blocker in status.Blockers) body.Children.Add(Subtle(blocker));
         }
 
@@ -266,7 +266,7 @@ public sealed class Dlss5View : UserControl
         if (status.IsAmd && status.Option.Runtimes.Count > 0)
         {
             var current = ini?.Get(Dlss5.Section, "NrBackend");
-            var box = new ComboBox { Header = "Runtime", MinWidth = 260, IsEnabled = canEdit };
+            var box = new ComboBox { Header = L.T("Runtime"), MinWidth = 260, IsEnabled = canEdit };
             foreach (var runtime in status.Option.Runtimes)
                 box.Items.Add(new ComboBoxItem { Content = runtime == status.PreferredRuntime ? $"{runtime.Name} (suggested for your card)" : runtime.Name, Tag = runtime.IniValue });
             box.SelectedItem = box.Items.OfType<ComboBoxItem>().FirstOrDefault(i => string.Equals((string?)i.Tag, current, StringComparison.OrdinalIgnoreCase))
@@ -277,10 +277,10 @@ public sealed class Dlss5View : UserControl
                 await Save(card, new IniSetting(Dlss5.Section, "NrBackend", value));
             };
             body.Children.Add(box);
-            body.Children.Add(Subtle("A new runtime is used from the game's next start."));
+            body.Children.Add(Subtle(L.T("A new runtime is used from the game's next start.")));
         }
 
-        var back = ActionButton(new Button { Content = "Switch back to regular OptiScaler" }, !pretend);
+        var back = ActionButton(new Button { Content = L.T("Switch back to regular OptiScaler") }, !pretend);
         back.Click += async (_, _) =>
         {
             if (Library is null) return;
@@ -315,7 +315,7 @@ public sealed class Dlss5View : UserControl
             _sliderTimer.Stop();
             _sliderTimer.Start();
         };
-        var reset = new Button { Content = "Reset", IsEnabled = enabled && Math.Abs(current - fallback) > 0.001, Padding = new Thickness(10, 3, 10, 4) };
+        var reset = new Button { Content = L.T("Reset"), IsEnabled = enabled && Math.Abs(current - fallback) > 0.001, Padding = new Thickness(10, 3, 10, 4) };
         AutomationProperties.SetName(reset, $"Reset {header}");
         ToolTipService.SetToolTip(reset, $"Back to the default, {format(fallback)}");
         reset.Click += async (_, _) =>
@@ -359,24 +359,24 @@ public sealed class Dlss5View : UserControl
     private FrameworkElement HotkeyPicker(GameCardViewModel card, IniFile? ini, NeuralBackend? backend, bool enabled)
     {
         var panel = new StackPanel { Spacing = 4, VerticalAlignment = VerticalAlignment.Top };
-        panel.Children.Add(new TextBlock { Text = "Hotkey" });
+        panel.Children.Add(new TextBlock { Text = L.T("Hotkey") });
         var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
         var name = Dlss5.HotkeyName(ini, backend);
-        row.Children.Add(new TextBlock { Text = name ?? "None", VerticalAlignment = VerticalAlignment.Center, MinWidth = 60, FontWeight = FontWeights.SemiBold });
-        var set = new Button { Content = "Set key…", IsEnabled = enabled };
-        AutomationProperties.SetName(set, "Set Neural Rendering hotkey");
+        row.Children.Add(new TextBlock { Text = name ?? L.T("None"), VerticalAlignment = VerticalAlignment.Center, MinWidth = 60, FontWeight = FontWeights.SemiBold });
+        var set = new Button { Content = L.T("Set key…"), IsEnabled = enabled };
+        AutomationProperties.SetName(set, L.T("Set Neural Rendering hotkey"));
         set.Click += async (_, _) =>
         {
             if (await CaptureKeyAsync() is { } vk) await Save(card, new IniSetting(Dlss5.Section, "ToggleKey", vk.ToString(CultureInfo.InvariantCulture)));
         };
-        var reset = new Button { Content = "Default", IsEnabled = enabled && !string.Equals(ini?.Get(Dlss5.Section, "ToggleKey") ?? "auto", "auto", StringComparison.OrdinalIgnoreCase) };
-        AutomationProperties.SetName(reset, "Default Neural Rendering hotkey");
-        ToolTipService.SetToolTip(reset, backend?.ToggleKey is { } k ? $"Back to {Dlss5.KeyName(k)}" : "Back to no key");
+        var reset = new Button { Content = L.T("Default"), IsEnabled = enabled && !string.Equals(ini?.Get(Dlss5.Section, "ToggleKey") ?? "auto", "auto", StringComparison.OrdinalIgnoreCase) };
+        AutomationProperties.SetName(reset, L.T("Default Neural Rendering hotkey"));
+        ToolTipService.SetToolTip(reset, backend?.ToggleKey is { } k ? $"Back to {Dlss5.KeyName(k)}" : L.T("Back to no key"));
         reset.Click += async (_, _) => await Save(card, new IniSetting(Dlss5.Section, "ToggleKey", "auto"));
         row.Children.Add(set);
         row.Children.Add(reset);
         panel.Children.Add(row);
-        panel.Children.Add(Subtle(name is null ? "Or bind one in the game: Insert, then Keybinds." : "Turns Neural Rendering on and off in the game."));
+        panel.Children.Add(Subtle(name is null ? L.T("Or bind one in the game: Insert, then Keybinds.") : L.T("Turns Neural Rendering on and off in the game.")));
         return panel;
     }
 
@@ -385,8 +385,8 @@ public sealed class Dlss5View : UserControl
     {
         if (ShowDialog is null) return null;
         int? captured = null;
-        var text = new TextBlock { Text = "Press the key to use in the game (Esc cancels).", TextWrapping = TextWrapping.Wrap };
-        var dialog = new ContentDialog { XamlRoot = XamlRoot, Title = "Neural Rendering hotkey", Content = text, CloseButtonText = "Cancel" };
+        var text = new TextBlock { Text = L.T("Press the key to use in the game (Esc cancels)."), TextWrapping = TextWrapping.Wrap };
+        var dialog = new ContentDialog { XamlRoot = XamlRoot, Title = L.T("Neural Rendering hotkey"), Content = text, CloseButtonText = L.T("Cancel") };
         dialog.PreviewKeyDown += (_, e) =>
         {
             e.Handled = true;
@@ -445,8 +445,8 @@ public sealed class Dlss5View : UserControl
         if (ShowDialog is null) return;
         await ShowDialog(new ContentDialog
         {
-            XamlRoot = XamlRoot, Title = title, CloseButtonText = "OK",
-            Content = new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap, IsTextSelectionEnabled = true }
+            XamlRoot = XamlRoot, Title = L.T(title), CloseButtonText = L.T("OK"),
+            Content = new TextBlock { Text = L.T(text), TextWrapping = TextWrapping.Wrap, IsTextSelectionEnabled = true }
         });
     }
 
@@ -469,7 +469,7 @@ public sealed class Dlss5View : UserControl
             Glyph = glyph, FontSize = strong ? 16 : 14, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 2, 0, 0),
             Foreground = color is null ? Res("SubtleTextBrush") : color.StartsWith('#') ? Helpers.Ui.Brush(color) : Res(color)
         });
-        var block = new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap, FontSize = strong ? 14 : 13 };
+        var block = new TextBlock { Text = L.T(text), TextWrapping = TextWrapping.Wrap, FontSize = strong ? 14 : 13 };
         if (strong) block.FontWeight = FontWeights.SemiBold;
         Grid.SetColumn(block, 1);
         row.Children.Add(block);
@@ -479,7 +479,7 @@ public sealed class Dlss5View : UserControl
     private static StackPanel Wrap(FrameworkElement body)
     {
         var panel = new StackPanel { Spacing = 8 };
-        panel.Children.Add(new TextBlock { Text = "DLSS 5 (Neural Rendering)", FontWeight = FontWeights.SemiBold });
+        panel.Children.Add(new TextBlock { Text = L.T("DLSS 5 (Neural Rendering)"), FontWeight = FontWeights.SemiBold });
         panel.Children.Add(new Border
         {
             CornerRadius = new CornerRadius(8), Padding = new Thickness(16, 14, 16, 14),

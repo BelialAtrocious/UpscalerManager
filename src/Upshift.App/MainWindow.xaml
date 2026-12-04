@@ -3,9 +3,10 @@
     x:Class="Upshift.App.MainWindow"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    Title="Upshift">
+    xmlns:loc="using:Upshift.App.Helpers"
+    Title="Upscaler Manager">
 
-    <Grid>
+    <Grid Background="{ThemeResource ApplicationPageBackgroundThemeBrush}">
         <Grid.RowDefinitions>
             <RowDefinition Height="48" />
             <RowDefinition Height="Auto" />
@@ -21,15 +22,15 @@
             <!-- Upshift logo; its source (Assets\Upshift.svg) is set in code from the app folder. -->
             <Image x:Name="TitleBarLogo" Height="20" Width="20" VerticalAlignment="Center" />
 
-            <TextBlock Grid.Column="1" Text="Upshift" VerticalAlignment="Center"
+            <TextBlock Grid.Column="1" Text="Upscaler Manager" VerticalAlignment="Center"
                        FontSize="13" FontWeight="SemiBold" />
         </Grid>
 
         <!-- Shown when the start-up check finds a newer Upshift (the Upshift row on the Updates page has the same button). -->
         <InfoBar x:Name="AppUpdateBar" Grid.Row="1" Margin="16,0,16,8" IsOpen="False" Severity="Informational"
-                 AutomationProperties.Name="App update">
+                 AutomationProperties.Name="{loc:Translate Key=sBACB3AE1BC2C}">
             <InfoBar.ActionButton>
-                <Button Content="Restart to update" Click="RestartToUpdate_Click" />
+                <Button Content="{loc:Translate Key=s451D3A714EC1}" Click="RestartToUpdate_Click" />
             </InfoBar.ActionButton>
         </InfoBar>
 
@@ -44,32 +45,32 @@
             SelectionChanged="Nav_SelectionChanged">
 
             <NavigationView.MenuItems>
-                <NavigationViewItem Content="Library" Tag="library" IsSelected="True">
+                <NavigationViewItem Content="{loc:Translate Key=sDC20B3D5D2CD}" Tag="library" IsSelected="True">
                     <NavigationViewItem.Icon>
                         <FontIcon Glyph="&#xE8F1;" />
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
-                <NavigationViewItem x:Name="UpdatesNavItem" Content="Updates" Tag="updates">
+                <NavigationViewItem x:Name="UpdatesNavItem" Content="{loc:Translate Key=s22E2BADA8F1C}" Tag="updates">
                     <NavigationViewItem.Icon>
                         <FontIcon Glyph="&#xE895;" />
                     </NavigationViewItem.Icon>
                     <!-- A dot while a newer Upshift is available -->
                     <NavigationViewItem.InfoBadge>
                         <InfoBadge x:Name="AppUpdateBadge" Visibility="Collapsed" Background="{StaticResource UpshiftAccentBrush}"
-                                   ToolTipService.ToolTip="A newer Upshift is available" />
+                                   ToolTipService.ToolTip="{loc:Translate Key=sBCDF74599030}" />
                     </NavigationViewItem.InfoBadge>
                 </NavigationViewItem>
-                <NavigationViewItem Content="Store" Tag="store" AutomationProperties.Name="Upscaler Store">
+                <NavigationViewItem Content="{loc:Translate Key=sEE7DA936B5CB}" Tag="store" AutomationProperties.Name="{loc:Translate Key=s7257C175E098}">
                     <NavigationViewItem.Icon>
                         <FontIcon Glyph="&#xE719;" />
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
-                <NavigationViewItem Content="Settings" Tag="settings">
+                <NavigationViewItem Content="{loc:Translate Key=s74A883A037BC}" Tag="settings">
                     <NavigationViewItem.Icon>
                         <FontIcon Glyph="&#xE713;" />
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
-                <NavigationViewItem Content="About" Tag="about">
+                <NavigationViewItem Content="{loc:Translate Key=s4EFCA0D10C5F}" Tag="about">
                     <NavigationViewItem.Icon>
                         <FontIcon Glyph="&#xE946;" />
                     </NavigationViewItem.Icon>
@@ -84,10 +85,10 @@
                         <!-- The whole box opens "This PC" -->
                         <Button x:Name="ThisPcButton" Click="ThisPc_Click" Padding="0" Background="Transparent" BorderThickness="0"
                                 HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
-                                AutomationProperties.Name="This PC" ToolTipService.ToolTip="This PC">
+                                AutomationProperties.Name="{loc:Translate Key=s638A348B9DEB}" ToolTipService.ToolTip="{loc:Translate Key=s638A348B9DEB}">
                             <StackPanel Spacing="6">
-                                <TextBlock Text="Graphics card" FontSize="12" Foreground="{StaticResource SubtleTextBrush}" />
-                                <TextBlock x:Name="GpuNameText" Text="Detecting…" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                <TextBlock Text="{loc:Translate Key=s60C13253B1DC}" FontSize="12" Foreground="{StaticResource SubtleTextBrush}" />
+                                <TextBlock x:Name="GpuNameText" Text="{loc:Translate Key=s805EB9219513}" FontWeight="SemiBold" TextWrapping="Wrap" />
                                 <Border x:Name="GpuChip" HorizontalAlignment="Left" CornerRadius="4" Padding="8,2,8,3" Background="#ECEEF1">
                                     <TextBlock x:Name="GpuGenText" FontSize="12" FontWeight="SemiBold" Text="…" />
                                 </Border>
@@ -96,8 +97,8 @@
                         <!-- A newer driver from the card's maker (looked up at most once a day; never downloaded) -->
                         <StackPanel x:Name="DriverPanel" Spacing="4" Visibility="Collapsed">
                             <TextBlock x:Name="DriverText" FontSize="12" TextWrapping="Wrap" />
-                            <HyperlinkButton x:Name="DriverNotesButton" Content="Release notes" Padding="0" FontSize="12"
-                                             Click="DriverNotes_Click" AutomationProperties.Name="Driver release notes" />
+                            <HyperlinkButton x:Name="DriverNotesButton" Content="{loc:Translate Key=s1254829BD999}" Padding="0" FontSize="12"
+                                             Click="DriverNotes_Click" AutomationProperties.Name="{loc:Translate Key=sB4050EDDA699}" />
                         </StackPanel>
                     </StackPanel>
                 </Border>

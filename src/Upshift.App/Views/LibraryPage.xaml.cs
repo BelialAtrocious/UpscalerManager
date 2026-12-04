@@ -109,7 +109,7 @@ public sealed partial class LibraryPage : Page
         if (!on) GamesGrid.SelectedItems.Clear();
         GamesGrid.SelectionMode = on ? ListViewSelectionMode.Multiple : ListViewSelectionMode.Single;
         GamesGrid.IsItemClickEnabled = !on;
-        SelectGamesText.Text = on ? "Done" : "Select";
+        SelectGamesText.Text = on ? L.T("Done") : L.T("Select");
         UpdateBatchButton();
     }
 
@@ -117,7 +117,7 @@ public sealed partial class LibraryPage : Page
     {
         var count = SelectingGames ? GamesGrid.SelectedItems.Count : 0;
         BatchInstallButton.Visibility = count > 0 ? Visibility.Visible : Visibility.Collapsed;
-        BatchInstallButton.Content = count == 1 ? "Install OptiScaler on 1 game" : $"Install OptiScaler on {count} games";
+        BatchInstallButton.Content = count == 1 ? L.T("Install OptiScaler on 1 game") : $"Install OptiScaler on {count} games";
     }
 
     /// <summary>Why OptiScaler can't go into this game at all (the same rules as the game page's Install button), or null.</summary>
@@ -162,7 +162,7 @@ public sealed partial class LibraryPage : Page
         var panel = new StackPanel { Spacing = 10, MaxWidth = 520 };
         void Section(string title, IEnumerable<string> lines)
         {
-            panel.Children.Add(new TextBlock { Text = title, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold });
+            panel.Children.Add(new TextBlock { Text = L.T(title), FontWeight = Microsoft.UI.Text.FontWeights.SemiBold });
             foreach (var line in lines) panel.Children.Add(new TextBlock { Text = "• " + line, TextWrapping = TextWrapping.Wrap, FontSize = 13 });
         }
         panel.Children.Add(new TextBlock
@@ -176,14 +176,14 @@ public sealed partial class LibraryPage : Page
         if (first.Count > 0) Section("Do this first", first);
         if (check.Count > 0) Section("Check first", check);
         if (skipped.Count > 0) Section("Skipped", skipped);
-        var optiPatcher = new CheckBox { Content = "Also add OptiPatcher (does something only in the games it supports)", Visibility = HasOptiPatcher ? Visibility.Visible : Visibility.Collapsed };
-        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(optiPatcher, "Also add OptiPatcher");
+        var optiPatcher = new CheckBox { Content = L.T("Also add OptiPatcher (does something only in the games it supports)"), Visibility = HasOptiPatcher ? Visibility.Visible : Visibility.Collapsed };
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(optiPatcher, L.T("Also add OptiPatcher"));
         panel.Children.Add(optiPatcher);
         var confirm = new ContentDialog
         {
-            XamlRoot = XamlRoot, Title = go.Count == 1 ? "Install OptiScaler on 1 game?" : $"Install OptiScaler on {go.Count} games?",
+            XamlRoot = XamlRoot, Title = go.Count == 1 ? L.T("Install OptiScaler on 1 game?") : $"Install OptiScaler on {go.Count} games?",
             Content = new ScrollViewer { Content = panel, MaxHeight = 460 },
-            PrimaryButtonText = first.Count > 0 ? "Done, install" : "Install", CloseButtonText = "Cancel", DefaultButton = ContentDialogButton.Primary
+            PrimaryButtonText = first.Count > 0 ? L.T("Done, install") : L.T("Install"), CloseButtonText = L.T("Cancel"), DefaultButton = ContentDialogButton.Primary
         };
         if (await ShowDialogAsync(confirm) != ContentDialogResult.Primary) return;
 
@@ -301,7 +301,7 @@ public sealed partial class LibraryPage : Page
         var tabs = new[] { ("overview", OverviewTab), ("upscaling", UpscalingTab), ("files", FilesTab), ("performance", PerformanceTab), ("history", HistoryTab) };
         foreach (var (name, view) in tabs) view.Visibility = name == tag ? Visibility.Visible : Visibility.Collapsed;
         if (!fromBar) TabBar.SelectedItem = TabBar.Items.FirstOrDefault(i => (string)i.Tag == tag);
-        AdvancedButton.Content = tag switch { "files" => "Advanced: Files", "history" => "Advanced: History", _ => "Advanced" };
+        AdvancedButton.Content = tag switch { "files" => L.T("Advanced: Files"), "history" => L.T("Advanced: History"), _ => L.T("Advanced") };
     }
 
     private void AdvancedItem_Click(object sender, RoutedEventArgs e)
@@ -447,9 +447,9 @@ public sealed partial class LibraryPage : Page
         {
             var ask = new ContentDialog
             {
-                XamlRoot = XamlRoot, Title = "OptiScaler isn't suggested for this game",
+                XamlRoot = XamlRoot, Title = L.T("OptiScaler isn't suggested for this game"),
                 Content = new TextBlock { Text = $"Upshift doesn't suggest OptiScaler here: {whyNot}. It may do nothing in this game. The Overview lists what fits instead.", TextWrapping = TextWrapping.Wrap },
-                PrimaryButtonText = "Install anyway", CloseButtonText = "Cancel", DefaultButton = ContentDialogButton.Close
+                PrimaryButtonText = L.T("Install anyway"), CloseButtonText = L.T("Cancel"), DefaultButton = ContentDialogButton.Close
             };
             if (await ShowDialogAsync(ask) != ContentDialogResult.Primary) return;
         }
@@ -459,9 +459,9 @@ public sealed partial class LibraryPage : Page
         {
             var first = new ContentDialog
             {
-                XamlRoot = XamlRoot, Title = "Do this first",
+                XamlRoot = XamlRoot, Title = L.T("Do this first"),
                 Content = new TextBlock { Text = before, TextWrapping = TextWrapping.Wrap },
-                PrimaryButtonText = "Done, continue", CloseButtonText = "Cancel", DefaultButton = ContentDialogButton.Primary
+                PrimaryButtonText = L.T("Done, continue"), CloseButtonText = L.T("Cancel"), DefaultButton = ContentDialogButton.Primary
             };
             if (await ShowDialogAsync(first) != ContentDialogResult.Primary) return;
         }
@@ -472,10 +472,10 @@ public sealed partial class LibraryPage : Page
             var warning = new ContentDialog
             {
                 XamlRoot = XamlRoot,
-                Title = "REFramework isn't installed",
+                Title = L.T("REFramework isn't installed"),
                 Content = new TextBlock { Text = reText, TextWrapping = TextWrapping.Wrap },
-                PrimaryButtonText = "Install anyway",
-                CloseButtonText = "Cancel",
+                PrimaryButtonText = L.T("Install anyway"),
+                CloseButtonText = L.T("Cancel"),
                 DefaultButton = ContentDialogButton.Close
             };
             if (await ShowDialogAsync(warning) != ContentDialogResult.Primary) return;
@@ -486,9 +486,9 @@ public sealed partial class LibraryPage : Page
         {
             var warning = new ContentDialog
             {
-                XamlRoot = XamlRoot, Title = "Battle.net game",
+                XamlRoot = XamlRoot, Title = L.T("Battle.net game"),
                 Content = new TextBlock { Text = GameNoticesView.BattleNetText, TextWrapping = TextWrapping.Wrap },
-                PrimaryButtonText = "Install anyway", CloseButtonText = "Cancel", DefaultButton = ContentDialogButton.Close
+                PrimaryButtonText = L.T("Install anyway"), CloseButtonText = L.T("Cancel"), DefaultButton = ContentDialogButton.Close
             };
             if (await ShowDialogAsync(warning) != ContentDialogResult.Primary) return;
         }
@@ -499,17 +499,17 @@ public sealed partial class LibraryPage : Page
         // Confirmation: version, loading name (Advanced), and which game files get backed up.
         var loadsAs = new TextBlock { TextWrapping = TextWrapping.Wrap };
         var backups = new TextBlock { TextWrapping = TextWrapping.Wrap, FontSize = 13 };
-        var blockers = new InfoBar { Severity = InfoBarSeverity.Error, IsClosable = false, Title = "Can't install" };
-        var names = new ComboBox { ItemsSource = OptiScalerInstaller.ProxyNames, MinWidth = 200, Header = "Load OptiScaler as" };
+        var blockers = new InfoBar { Severity = InfoBarSeverity.Error, IsClosable = false, Title = L.T("Can't install") };
+        var names = new ComboBox { ItemsSource = OptiScalerInstaller.ProxyNames, MinWidth = 200, Header = L.T("Load OptiScaler as") };
         var (versions, releases, chosenVersion) = VersionChoice(component.Version);
 
         // A leftover OptiScaler.ini doesn't block: it's backed up and removed when "Remove it and continue" is ticked.
-        var removeLeftover = new CheckBox { Content = "Remove it and continue", IsChecked = true };
+        var removeLeftover = new CheckBox { Content = L.T("Remove it and continue"), IsChecked = true };
         var leftoverBar = new InfoBar
         {
             Severity = InfoBarSeverity.Warning, IsClosable = false,
-            Title = "OptiScaler.ini from an earlier install is still in the game folder",
-            Message = "It's backed up to Upshift's saved settings first, then removed, so the new install starts clean.",
+            Title = L.T("OptiScaler.ini from an earlier install is still in the game folder"),
+            Message = L.T("It's backed up to Upshift's saved settings first, then removed, so the new install starts clean."),
             Content = removeLeftover
         };
 
@@ -532,7 +532,7 @@ public sealed partial class LibraryPage : Page
         var setAnyway = OptiScalerLog.LogSettings(true);
         edits.Restorable.RemoveAll(e => setAnyway.Any(s => s.Section.Equals(e.Section, StringComparison.OrdinalIgnoreCase)
                                                            && s.Key.Equals(e.Key, StringComparison.OrdinalIgnoreCase) && s.Value == e.Value));
-        var keepBar = new InfoBar { Severity = InfoBarSeverity.Warning, IsClosable = false, Title = "Some of your OptiScaler settings won't be kept" };
+        var keepBar = new InfoBar { Severity = InfoBarSeverity.Warning, IsClosable = false, Title = L.T("Some of your OptiScaler settings won't be kept") };
         void RefreshKeep()
         {
             var lost = restore.IsChecked == true ? edits.NotKept : edits.Restorable.Concat(edits.NotKept).ToList();
@@ -548,10 +548,10 @@ public sealed partial class LibraryPage : Page
         // OptiPatcher: optional, off by default; added after OptiScaler, so it's in the record and comes out again.
         var optiPatcher = new CheckBox
         {
-            Content = "Add OptiPatcher (for supported games: DLSS inputs without spoofing; mainly for AMD and Intel cards)",
+            Content = L.T("Add OptiPatcher (for supported games: DLSS inputs without spoofing; mainly for AMD and Intel cards)"),
             IsChecked = false, Visibility = HasOptiPatcher ? Visibility.Visible : Visibility.Collapsed
         };
-        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(optiPatcher, "Add OptiPatcher");
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(optiPatcher, L.T("Add OptiPatcher"));
         ToolTipService.SetToolTip(optiPatcher, "OptiPatcher is the OptiScaler team's ASI plugin, downloaded from its GitHub release and checked " +
                                                "against the hash Upshift has for it. It only does something in the games on its support list.");
 
@@ -559,8 +559,8 @@ public sealed partial class LibraryPage : Page
         {
             XamlRoot = XamlRoot,
             Title = $"Install OptiScaler into {card.Name}?",
-            PrimaryButtonText = "Install",
-            CloseButtonText = "Cancel",
+            PrimaryButtonText = L.T("Install"),
+            CloseButtonText = L.T("Cancel"),
             DefaultButton = ContentDialogButton.Primary,
             Content = new ScrollViewer
             {
@@ -578,7 +578,7 @@ public sealed partial class LibraryPage : Page
                         restore,
                         keepBar,
                         optiPatcher,
-                        new Expander { Header = "Advanced", HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Stretch, Content = names },
+                        new Expander { Header = L.T("Advanced"), HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Stretch, Content = names },
                         leftoverBar,
                         blockers
                     }
@@ -671,25 +671,25 @@ public sealed partial class LibraryPage : Page
         var beta = status.Beta is { } b && ComponentStore.IsDownloadable(opti, b) ? b.Tag : null;
         var listed = status.Releases.Where(r => ComponentStore.IsDownloadable(opti, r)).ToList();
 
-        var versions = new ComboBox { Header = "Version", MinWidth = 320 };
+        var versions = new ComboBox { Header = L.T("Version"), MinWidth = 320 };
         versions.Items.Add(new ComboBoxItem { Content = $"Stable: {stable} (recommended)" });
         versions.Items.Add(new ComboBoxItem
         {
-            Content = beta is null ? "Latest beta (check for updates first)" : $"Latest beta: {beta}{(beta == stable ? " (same as Stable)" : "")}",
+            Content = beta is null ? L.T("Latest beta (check for updates first)") : $"Latest beta: {beta}{(beta == stable ? L.T(" (same as Stable)") : "")}",
             IsEnabled = beta is not null
         });
         versions.Items.Add(new ComboBoxItem
         {
-            Content = listed.Count == 0 ? "Pick from the list (check for updates first)" : "Pick from the list…",
+            Content = listed.Count == 0 ? L.T("Pick from the list (check for updates first)") : L.T("Pick from the list…"),
             IsEnabled = listed.Count > 0
         });
         versions.SelectedIndex = 0;
 
-        var releases = new ComboBox { Header = "Release", MinWidth = 320, Visibility = Visibility.Collapsed };
+        var releases = new ComboBox { Header = L.T("Release"), MinWidth = 320, Visibility = Visibility.Collapsed };
         foreach (var r in listed)
             releases.Items.Add(new ComboBoxItem
             {
-                Content = $"{r.Tag}{(r.Prerelease ? " (pre-release)" : "")}{(r.Tag == stable ? " (Stable)" : "")}{(r.Published is { } p ? $" · {p.LocalDateTime:d MMM yyyy}" : "")}",
+                Content = $"{r.Tag}{(r.Prerelease ? L.T(" (pre-release)") : "")}{(r.Tag == stable ? L.T(" (Stable)") : "")}{(r.Published is { } p ? $" · {p.LocalDateTime:d MMM yyyy}" : "")}",
                 Tag = r.Tag
             });
         releases.SelectedIndex = listed.Count > 0 ? 0 : -1;
@@ -716,8 +716,8 @@ public sealed partial class LibraryPage : Page
                 Text = $"From {card.InstalledVersion} to {version}, loading under the same file name. Everything is saved first, so \"Undo last update\" " +
                        $"can put it back exactly. Your OptiScaler settings are kept; settings that are new in {version} start at their defaults."
             },
-            PrimaryButtonText = "Update",
-            CloseButtonText = "Cancel",
+            PrimaryButtonText = L.T("Update"),
+            CloseButtonText = L.T("Cancel"),
             DefaultButton = ContentDialogButton.Primary
         };
         if (await ShowDialogAsync(confirm) != ContentDialogResult.Primary) return;
@@ -736,10 +736,10 @@ public sealed partial class LibraryPage : Page
             {
                 TextWrapping = TextWrapping.Wrap,
                 Text = "The previous OptiScaler files and OptiScaler.ini come back exactly as they were before the update. " +
-                       "Settings changed since the update are lost."
+                       L.T("Settings changed since the update are lost.")
             },
-            PrimaryButtonText = "Undo update",
-            CloseButtonText = "Cancel",
+            PrimaryButtonText = L.T("Undo update"),
+            CloseButtonText = L.T("Cancel"),
             DefaultButton = ContentDialogButton.Close
         };
         if (await ShowDialogAsync(confirm) != ContentDialogResult.Primary) return;
@@ -775,9 +775,9 @@ public sealed partial class LibraryPage : Page
             if (check.InUse.Count > 0) what.Add("In use by another program: " + string.Join(", ", check.InUse) + ".");
             var answer = await ShowDialogAsync(new ContentDialog
             {
-                XamlRoot = XamlRoot, Title = "Close the game and try again",
+                XamlRoot = XamlRoot, Title = L.T("Close the game and try again"),
                 Content = Wrapped(string.Join("\n", what) + "\n\nOptiScaler's files can't be removed while the game (or its launcher) has them open. Close it, then press Try again."),
-                PrimaryButtonText = "Try again", CloseButtonText = "Cancel", DefaultButton = ContentDialogButton.Primary
+                PrimaryButtonText = L.T("Try again"), CloseButtonText = L.T("Cancel"), DefaultButton = ContentDialogButton.Primary
             });
             if (answer != ContentDialogResult.Primary) return;
         }
@@ -804,9 +804,9 @@ public sealed partial class LibraryPage : Page
             {
                 XamlRoot = XamlRoot, Title = $"Before removing OptiScaler from {card.Name}",
                 Content = Scrollable(string.Join("\n", text) + permission),
-                PrimaryButtonText = check.Changed.Count > 0 ? "Remove anyway and restore the originals" : "Uninstall",
-                SecondaryButtonText = check.Changed.Count > 0 ? "Leave them" : "",
-                CloseButtonText = "Cancel", DefaultButton = ContentDialogButton.Close
+                PrimaryButtonText = check.Changed.Count > 0 ? L.T("Remove anyway and restore the originals") : L.T("Uninstall"),
+                SecondaryButtonText = check.Changed.Count > 0 ? L.T("Leave them") : "",
+                CloseButtonText = L.T("Cancel"), DefaultButton = ContentDialogButton.Close
             });
             if (answer == ContentDialogResult.None) return;
             removeChanged = answer == ContentDialogResult.Primary && check.Changed.Count > 0;
@@ -817,8 +817,8 @@ public sealed partial class LibraryPage : Page
             {
                 XamlRoot = XamlRoot, Title = $"Remove OptiScaler from {card.Name}?",
                 Content = Wrapped("Removes the files this app installed, OptiScaler.ini and the logs OptiScaler wrote, and puts back the game files it backed up. " +
-                                  "Your OptiScaler settings are saved first, so installing again can restore them. Afterwards Upshift checks the folder file by file." + permission),
-                PrimaryButtonText = "Uninstall", CloseButtonText = "Cancel", DefaultButton = ContentDialogButton.Close
+                                  L.T("Your OptiScaler settings are saved first, so installing again can restore them. Afterwards Upshift checks the folder file by file.") + permission),
+                PrimaryButtonText = L.T("Uninstall"), CloseButtonText = L.T("Cancel"), DefaultButton = ContentDialogButton.Close
             };
             if (await ShowDialogAsync(confirm) != ContentDialogResult.Primary) return;
         }
@@ -830,9 +830,9 @@ public sealed partial class LibraryPage : Page
             if (result is not { PermissionRefused: true }) break;
             var again = await ShowDialogAsync(new ContentDialog
             {
-                XamlRoot = XamlRoot, Title = "Windows permission was refused",
-                Content = Wrapped("This game's folder can only be changed with Windows' permission, and the prompt was declined, so nothing was changed."),
-                PrimaryButtonText = "Try again with permission", CloseButtonText = "Cancel", DefaultButton = ContentDialogButton.Primary
+                XamlRoot = XamlRoot, Title = L.T("Windows permission was refused"),
+                Content = Wrapped(L.T("This game's folder can only be changed with Windows' permission, and the prompt was declined, so nothing was changed.")),
+                PrimaryButtonText = L.T("Try again with permission"), CloseButtonText = L.T("Cancel"), DefaultButton = ContentDialogButton.Primary
             });
             if (again != ContentDialogResult.Primary) return;
         }
@@ -847,11 +847,11 @@ public sealed partial class LibraryPage : Page
         var dialog = new ContentDialog
         {
             XamlRoot = XamlRoot,
-            Title = result.FolderRestored ? "OptiScaler removed" : result.Success ? "OptiScaler removed, with files left" : "OptiScaler wasn't fully removed",
+            Title = result.FolderRestored ? L.T("OptiScaler removed") : result.Success ? L.T("OptiScaler removed, with files left") : L.T("OptiScaler wasn't fully removed"),
             Content = left.Count == 0 ? Wrapped(result.Message) : Scrollable(result.Message + "\n\nStill in the game's folder:\n" + string.Join("\n", left.Select(l => "• " + l))),
-            CloseButtonText = "OK", DefaultButton = ContentDialogButton.Close
+            CloseButtonText = L.T("OK"), DefaultButton = ContentDialogButton.Close
         };
-        if (left.Count > 0) dialog.PrimaryButtonText = "Open folder";
+        if (left.Count > 0) dialog.PrimaryButtonText = L.T("Open folder");
         if (await ShowDialogAsync(dialog) == ContentDialogResult.Primary)
             System.Diagnostics.Process.Start("explorer.exe", $"\"{target}\"")?.Dispose();
     }
@@ -883,9 +883,9 @@ public sealed partial class LibraryPage : Page
         }
         var answer = await ShowDialogAsync(new ContentDialog
         {
-            XamlRoot = XamlRoot, Title = "Remove what Upshift added",
+            XamlRoot = XamlRoot, Title = L.T("Remove what Upshift added"),
             Content = new ScrollViewer { Content = panel, MaxHeight = 460 },
-            PrimaryButtonText = "Remove", CloseButtonText = "Cancel", DefaultButton = ContentDialogButton.Close
+            PrimaryButtonText = L.T("Remove"), CloseButtonText = L.T("Cancel"), DefaultButton = ContentDialogButton.Close
         });
         if (answer != ContentDialogResult.Primary) return;
         var paths = boxes.Where(b => b.Box.IsChecked == true).Select(b => b.Path).ToList();
@@ -910,7 +910,7 @@ public sealed partial class LibraryPage : Page
         await ReportDialog.ShowAsync(XamlRoot, card, ShowDialogAsync);
     }
 
-    private static TextBlock Wrapped(string text) => new() { Text = text, TextWrapping = TextWrapping.Wrap, IsTextSelectionEnabled = true };
+    private static TextBlock Wrapped(string text) => new() { Text = L.T(text), TextWrapping = TextWrapping.Wrap, IsTextSelectionEnabled = true };
 
     private static ScrollViewer Scrollable(string text) => new() { Content = Wrapped(text), MaxHeight = 420 };
 
@@ -956,10 +956,10 @@ public sealed partial class LibraryPage : Page
             {
                 TextWrapping = TextWrapping.Wrap,
                 Text = "Every DLSS, FSR and XeSS file Upshift updated in this game goes back to the game's own copy, checked byte for byte. " +
-                       "A file that changed after Upshift updated it (a game update, say) is left as it is."
+                       L.T("A file that changed after Upshift updated it (a game update, say) is left as it is.")
             },
-            PrimaryButtonText = "Restore",
-            CloseButtonText = "Cancel",
+            PrimaryButtonText = L.T("Restore"),
+            CloseButtonText = L.T("Cancel"),
             DefaultButton = ContentDialogButton.Close
         };
         if (await ShowDialogAsync(confirm) != ContentDialogResult.Primary) return;
@@ -1021,9 +1021,9 @@ public sealed partial class LibraryPage : Page
         ShowDialogAsync(new ContentDialog
         {
             XamlRoot = XamlRoot,
-            Title = title,
+            Title = L.T(title),
             Content = new TextBlock { Text = message, TextWrapping = TextWrapping.Wrap, IsTextSelectionEnabled = true },
-            CloseButtonText = "OK"
+            CloseButtonText = L.T("OK")
         });
 
     private bool _dialogOpen;

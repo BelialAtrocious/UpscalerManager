@@ -20,7 +20,10 @@ public static class CrashLog
 
     /// <summary>%LocalAppData%\Upshift\logs\crash.log (fixed, so it works before anything else is set up).</summary>
     public static string FilePath =>
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Upshift", "logs", "crash.log");
+#if DEBUG
+        Environment.GetEnvironmentVariable("UPSHIFT_TEST_DATA") is { Length: > 0 } testData ? Path.Combine(testData, "logs", "crash.log") :
+#endif
+        Path.Combine(Core.Services.DataMigration.NewDataDir, "logs", "crash.log");
 
     /// <summary>Hooks the process-wide handlers. Call once, first thing in Main.</summary>
     public static void Install()
@@ -40,7 +43,7 @@ public static class CrashLog
             var text = new StringBuilder()
                 .AppendLine("==================================================================")
                 .AppendLine($"{DateTime.Now:yyyy-MM-dd HH:mm:ss.fff}  {what}")
-                .AppendLine($"Upshift {AppInfo.Version}  |  {Environment.OSVersion.VersionString}  |  .NET {Environment.Version}  |  pid {Environment.ProcessId}")
+                .AppendLine($"{Core.Services.AppIdentity.Name} {AppInfo.Version}  |  {Environment.OSVersion.VersionString}  |  .NET {Environment.Version}  |  pid {Environment.ProcessId}")
                 .AppendLine($"Command line: {Environment.CommandLine}")
                 .AppendLine(exception?.ToString() ?? "(no exception object)")
                 .AppendLine()
@@ -54,7 +57,7 @@ public static class CrashLog
         catch (Exception)
         {
             // Last resort: the temp folder, in case the data folder itself is the problem.
-            try { File.AppendAllText(Path.Combine(Path.GetTempPath(), "Upshift-crash.log"), $"{DateTime.Now:s} {what}: {exception}\r\n"); }
+            try { File.AppendAllText(Path.Combine(Path.GetTempPath(), "UpscalerManager-crash.log"), $"{DateTime.Now:s} {what}: {exception}\r\n"); }
             catch (Exception) { }
         }
     }

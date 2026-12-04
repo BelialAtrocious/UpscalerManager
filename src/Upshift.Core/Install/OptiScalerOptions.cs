@@ -24,7 +24,7 @@ public sealed record DlssModelChoice(string Id, string Label, string? Note, bool
 /// Option names and values come from OptiScaler v0.9.4's own OptiScaler.ini.
 /// </summary>
 /// <summary>Where a game's FSR 4 comes from (one at a time).</summary>
-public enum Fsr4Source { Off, BuiltIn, File411b, File402c }
+public enum Fsr4Source { Off, BuiltIn, File411b, File402c, Community }
 
 public static class OptiScalerOptions
 {
@@ -390,6 +390,7 @@ public static class OptiScalerOptions
     /// <summary>OptiScaler's upscaler DLL that the 4.1.1b file replaces, as the manifest names it (root first), or null.</summary>
     public static string? FsrUpscalerPath(InstallManifest manifest) =>
         manifest.Added.Concat(manifest.Replaced).Select(f => f.Path)
+            .Where(p => !p.Replace('\\', '/').Split('/').Contains("custom", StringComparer.OrdinalIgnoreCase))
             .Where(p => Path.GetFileName(p).Equals("amd_fidelityfx_upscaler_dx12.dll", StringComparison.OrdinalIgnoreCase))
             .OrderBy(p => p.Count(c => c == Path.DirectorySeparatorChar)).FirstOrDefault();
 
@@ -400,6 +401,7 @@ public static class OptiScalerOptions
     /// </summary>
     public static (Fsr4Source Source, string? Version) Fsr4InUse(string targetDir, InstallManifest manifest, IniFile ini, string communityName)
     {
+        if (UserFiles.CommunityFsr4.InUse(manifest) is { } community && UserFiles.CommunityFsr4.IsSelected(ini, manifest)) return (Fsr4Source.Community, community.Version);
         if (manifest.Overrides?.FirstOrDefault(o => o.Kind == Fsr411bKind) is { } over) return (Fsr4Source.File411b, over.Version);
         if (manifest.Added.Concat(manifest.Replaced).Any(f => f.Path.Equals(communityName, StringComparison.OrdinalIgnoreCase)))
             return (Fsr4Source.File402c, FileVersions.Read(Path.Combine(targetDir, communityName)));
@@ -417,6 +419,7 @@ public static class OptiScalerOptions
             Fsr4Source.File411b => "FSR 4: your 4.1.1b file",
             Fsr4Source.File402c => "FSR 4: your 4.0.2c file",
             Fsr4Source.BuiltIn => "FSR 4: OptiScaler's built-in",
+            Fsr4Source.Community => "FSR 4: Cyboman community model",
             _ => null
         };
         return name is null ? null : version is null ? name : $"{name} · v{version}";

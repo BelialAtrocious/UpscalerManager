@@ -1,0 +1,24 @@
+{
+  "product": "Upscaler Manager",
+  "upstream": "https://github.com/PCVGS-CA/Upshift",
+  "deliveryRepository": "https://github.com/BelialAtrocious/UpscalerManager",
+  "upstreamRef": "v1.8.1",
+  "upstreamCommit": "396721a154326c8dc2beadaaa1920bc44fa3eefb",
+  "branch": "feature/windows-zh-game-fixes",
+  "version": "1.8.2-local.4",
+  "packageId": "UpscalerManager.App",
+  "dataDirectoryName": "UpscalerManager",
+  "applicationUpdatesEnabled": false,
+  "guide": "docs/CUSTOMIZATION-GUIDE.zh-CN.md",
+  "capabilities": [
+    "system-theme-live",
+    "window-placement",
+    "renderer-api-detection",
+    "steam-cover-identity",
+    "per-game-fsr4-models",
+    "user-imported-community-fsr4",
+    "separate-cyboman-ffx-provider",
+    "simplified-chinese",
+    "independent-installer-identity"
+  ]
+}

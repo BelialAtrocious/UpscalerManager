@@ -11,8 +11,9 @@ public sealed partial class AboutPage : Page
     public AboutPage()
     {
         InitializeComponent();
-        AboutLogo.Source = new Microsoft.UI.Xaml.Media.Imaging.SvgImageSource(new Uri(Path.Combine(AppInfo.AssetsDir, "Upshift.svg")));
-        AboutVersionText.Text = $"Version {AppInfo.Version}";
+        AboutLogo.Source = new Microsoft.UI.Xaml.Media.Imaging.SvgImageSource(new Uri(Path.Combine(AppInfo.AssetsDir, Core.Services.AppIdentity.LogoName)));
+        AboutVersionText.Text = L.F($"Version {AppInfo.Version}");
+        ForkNoticeText.Text = L.T("Independent local customization of Upshift by PCVGS. Not an official Upshift release.");
     }
 
     private async void ReportProblem_Click(object sender, RoutedEventArgs e) => await ReportDialog.ShowAsync(XamlRoot, null);

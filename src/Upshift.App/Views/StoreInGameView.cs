@@ -58,7 +58,7 @@ public sealed class StoreInGameView : CardPart
                 row.Children.Add(line);
                 if (check.Kind is VerifyKind.Error or VerifyKind.NoSign)
                 {
-                    var report = new Button { Content = "Report a problem" };
+                    var report = new Button { Content = L.T("Report a problem") };
                     AutomationProperties.SetName(report, $"Report a problem with {installed.Name}");
                     report.Click += async (_, _) => { if (XamlRoot is not null) await ReportDialog.ShowAsync(XamlRoot, card); };
                     row.Children.Add(report);
@@ -79,7 +79,7 @@ public sealed class StoreInGameView : CardPart
                 row.Children.Add(new HyperlinkButton { Content = $"Problems with {installed.Name}? Its issues page", NavigateUri = issues, Padding = new Thickness(0) });
             body.Children.Add(row);
         }
-        var browse = new HyperlinkButton { Content = "Browse the Upscaler Store", Padding = new Thickness(0) };
+        var browse = new HyperlinkButton { Content = L.T("Browse the Upscaler Store"), Padding = new Thickness(0) };
         browse.Click += (_, _) => (App.MainAppWindow as MainWindow)?.ShowPage("store");
         body.Children.Add(browse);
         Content = body;
@@ -87,7 +87,7 @@ public sealed class StoreInGameView : CardPart
 
     private Button Act(string label, string? tip, bool enabled, Func<Task<InstallResult>> work, string? name = null)
     {
-        var button = new Button { Content = label, IsEnabled = enabled };
+        var button = new Button { Content = L.T(label), IsEnabled = enabled };
         if (tip is not null) ToolTipService.SetToolTip(button, tip);
         AutomationProperties.SetName(button, name ?? label);
         button.Click += async (_, _) =>
@@ -97,7 +97,7 @@ public sealed class StoreInGameView : CardPart
             if (!result.Success && XamlRoot is not null)
                 await new ContentDialog
                 {
-                    XamlRoot = XamlRoot, Title = "Nothing was changed", CloseButtonText = "OK",
+                    XamlRoot = XamlRoot, Title = L.T("Nothing was changed"), CloseButtonText = L.T("OK"),
                     Content = new TextBlock { Text = Helpers.ScreenText.Clean(result.Message), TextWrapping = TextWrapping.Wrap }
                 }.ShowAsync();
             Rebuild();

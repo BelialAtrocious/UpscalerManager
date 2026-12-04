@@ -71,8 +71,7 @@ public static class HeroArt
     private static string SavedPath(string artworkDir, GameInfo game) =>
         Path.Combine(artworkDir, "hero", string.Concat(game.Id.Select(c => Path.GetInvalidFileNameChars().Contains(c) ? '_' : c)) + ".jpg");
 
-    private static string? SteamAppId(GameInfo game) =>
-        game.Source == GameSourceKind.Steam && game.SourceId is { Length: > 0 } id && id.All(char.IsAsciiDigit) ? id : null;
+    private static string? SteamAppId(GameInfo game) => ArtworkFinder.SteamAppId(game);
 
     private static string? SteamRoot()
     {

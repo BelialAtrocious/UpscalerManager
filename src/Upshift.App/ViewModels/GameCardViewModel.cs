@@ -13,7 +13,7 @@ public sealed class ChipViewModel
 {
     public ChipViewModel(string text, (string Background, string Foreground) colors, bool updated = false)
     {
-        Text = text;
+        Text = L.T(text);
         Updated = updated;
         Background = Ui.Brush(colors.Background);
         Foreground = Ui.Brush(colors.Foreground);
@@ -58,19 +58,19 @@ public sealed partial class GameCardViewModel : ObservableObject
         Core.Detection.GameAnalyzer.RefreshQuick(info);
         Info = info;
         Name = info.Name;
-        SourceText = SourceName(info.Source);
+        SourceText = L.T(SourceName(info.Source));
         InstallDir = info.InstallDir;
         TargetText = info.TargetDir ?? info.InstallDir;
-        ExeText = info.ExePath is null ? "Main game file not found" : Path.GetRelativePath(info.InstallDir, info.ExePath);
+        ExeText = info.ExePath is null ? L.T("Main game file not found") : Path.GetRelativePath(info.InstallDir, info.ExePath);
         ExeChosenByUser = info.ExeChosenByUser;
-        ExeNote = info.ExePath is null ? "" : info.ExeChosenByUser ? "Chosen by you" : "Picked automatically";
+        ExeNote = info.ExePath is null ? "" : L.T(info.ExeChosenByUser ? "Chosen by you" : "Picked automatically");
 
         ApiText = ApiName(info.Api);
         RefreshEngine();
-        BuildText = info.Is64Bit switch { true => "64-bit", false => "32-bit", null => "Unknown" };
+        BuildText = info.Is64Bit switch { true => "64-bit", false => "32-bit", null => L.T("Unknown") };
 
         HasAntiCheat = info.HasAntiCheat;
-        AntiCheatText = info.HasAntiCheat ? string.Join(", ", info.AntiCheat) : "None found";
+        AntiCheatText = info.HasAntiCheat ? string.Join(", ", info.AntiCheat) : L.T("None found");
         AntiCheatMessage = info.HasAntiCheat
             ? $"It uses {AntiCheatText}. Adding DLL files to online games can get your account banned, so nothing will be installed here."
             : "";
@@ -108,7 +108,7 @@ public sealed partial class GameCardViewModel : ObservableObject
 
         if (info.HasAntiCheat)
         {
-            BadgeText = "Blocked";
+            BadgeText = L.T("Blocked");
             BadgeForeground = Ui.Brush("#8A2B12");
         }
         else if (info.HasOptiScaler)
@@ -140,7 +140,9 @@ public sealed partial class GameCardViewModel : ObservableObject
                 // The game's own FSR 4 model, when its OptiScaler has the setting: "… · Lite model".
                 // FSR 4 as the upscaler (on RDNA 4 it needs no INT8 switch, so Fsr4InUse says Off): "FSR 4".
                 if (Fsr4Text.Length == 0 && Fsr4Models.IsUpscaler(fsrIni, info.Api)) Fsr4Text = "FSR 4";
-                if (Fsr4Text.Length > 0 && Fsr4Models.Current(fsrIni) is { } model) Fsr4Text += " · " + Fsr4Models.ShortName(model);
+                if (Fsr4Text.Length > 0 && Fsr4Models.Current(fsrIni) is { } model) Fsr4Text += " · " + L.T(Fsr4Models.ShortName(model));
+                if (source == Fsr4Source.Community && Core.UserFiles.CommunityFsr4.InUse(manifest!) is { } community)
+                    Fsr4Text = "FSR 4 · Cyboman · " + community.Kind[Core.UserFiles.CommunityFsr4.KindPrefix.Length..];
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
         }
@@ -412,7 +414,7 @@ public sealed partial class GameCardViewModel : ObservableObject
     /// The card's second badge: "Needs repair", "Update" (OptiScaler), or what's out of date among the game's own
     /// upscaler files: "DLSS update", "XeSS update", "DLSS + XeSS updates".
     /// </summary>
-    public string StatusBadgeText => NeedsRepair ? "Needs repair" : HasUpdate ? "Update" : UpscalerBadgeText;
+    public string StatusBadgeText => NeedsRepair ? L.T("Needs repair") : HasUpdate ? L.T("Update") : UpscalerBadgeText;
 
     /// <summary>The badge's tooltip; for upscaler updates, each file with its current and new version.</summary>
     public string StatusBadgeTip => NeedsRepair ? "Some OptiScaler files are missing or changed"

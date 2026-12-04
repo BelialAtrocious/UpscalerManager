@@ -78,6 +78,8 @@ public sealed class GameInfo
     /// <summary>Where ArtworkPath came from ("Steam", "GOG", "Epic", "Steam store", "SteamGridDB").</summary>
     public string? ArtworkSource { get; set; }
 
+    public int ArtworkMatchingVersion { get; set; }
+
     /// <summary>A picture the user chose. Wins over ArtworkPath and survives rescans.</summary>
     public string? CustomArtworkPath { get; set; }
 

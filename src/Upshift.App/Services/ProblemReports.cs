@@ -20,7 +20,7 @@ public static class ProblemReports
         var gpus = await AppServices.GetAllGpusAsync();
         var used = AppServices.Gpu;
         var system = new StringBuilder();
-        system.AppendLine($"Upshift {AppInfo.Version}");
+        system.AppendLine($"{AppIdentity.Name} {AppInfo.Version} (independent local fork of Upshift by PCVGS)");
         system.AppendLine($"Windows: {WindowsVersion()}");
         system.AppendLine($"Report made: {DateTime.Now:yyyy-MM-dd HH:mm}");
         system.AppendLine("Graphics cards Windows reports:");

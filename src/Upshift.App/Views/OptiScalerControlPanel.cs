@@ -26,7 +26,7 @@ public sealed partial class OptiScalerOptionsView
         var set = OptiScalerSettings.PresetsFor(AppServices.Catalog, gpu);
         if (set is null || set.Presets.Count == 0 || set.Presets.All(p => OptiScalerSettings.PresetValues(p, ini).Count == 0)) return null;
         var current = OptiScalerSettings.CurrentPreset(set, ini);
-        var box = Combo("Preset", set.Presets.Select(p => Item(p.Name, p.Name)).Append(Item("Custom", "Custom", enabled: false)));
+        var box = Combo(L.T("Preset"), set.Presets.Select(p => Item(p.Name, p.Name)).Append(Item("Custom", L.T("Custom"), enabled: false)));
         box.SelectedItem = box.Items.OfType<ComboBoxItem>().First(i => (string)i.Tag == current);
         box.SelectionChanged += async (_, _) =>
         {
@@ -49,7 +49,7 @@ public sealed partial class OptiScalerOptionsView
             var box = Combo(setting.Label, choices.Select((c, i) => Item(i.ToString(), c.Label)));
             var current = OptiScalerSettings.Current(setting, choices, ini);
             if (current is { } index) box.SelectedIndex = index;
-            else { box.Items.Add(Item("hand", "Set by hand (in OptiScaler.ini)", enabled: false)); box.SelectedIndex = box.Items.Count - 1; }
+            else { box.Items.Add(Item("hand", L.T("Set by hand (in OptiScaler.ini)"), enabled: false)); box.SelectedIndex = box.Items.Count - 1; }
             box.SelectionChanged += async (_, _) =>
             {
                 if (_building || box.SelectedItem is not ComboBoxItem { Tag: string tag } || !int.TryParse(tag, out var i)) return;
@@ -63,7 +63,7 @@ public sealed partial class OptiScalerOptionsView
     private static FrameworkElement ApplyNote(GameCardViewModel card)
     {
         var running = card.Info.TargetDir is { } dir && OptiScalerInstaller.RunningFrom(dir).Count > 0;
-        return Subtle(running ? "The game is running: changes take effect after you restart it." : "Changes take effect the next time the game starts.");
+        return Subtle(running ? L.T("The game is running: changes take effect after you restart it.") : L.T("Changes take effect the next time the game starts."));
     }
 
     /// <summary>OptiScaler.ini changed outside Upshift (OptiScaler's in-game menu → Save, or by hand): its values are shown and kept.</summary>
@@ -76,9 +76,9 @@ public sealed partial class OptiScalerOptionsView
         if (hash.Equals(entry.Sha256, StringComparison.OrdinalIgnoreCase)) return null;
         return new InfoBar
         {
-            IsOpen = true, IsClosable = false, Severity = InfoBarSeverity.Informational, Title = "Changed in the game",
+            IsOpen = true, IsClosable = false, Severity = InfoBarSeverity.Informational, Title = L.T("Changed in the game"),
             Message = $"OptiScaler.ini was saved outside Upshift ({File.GetLastWriteTime(iniPath):d MMM HH:mm}), for example from OptiScaler's in-game menu. " +
-                      "The settings here show those values, and Upshift keeps them."
+                      L.T("The settings here show those values, and Upshift keeps them.")
         };
     }
 
@@ -89,7 +89,7 @@ public sealed partial class OptiScalerOptionsView
         var controls = SettingControls(card, ini, comments, gpu, "problems").ToList();
         if (controls.Count == 0) return null;
         var body = new StackPanel { Spacing = 12 };
-        body.Children.Add(Subtle("Only change these if the game crashes, shows no upscaler choice, or looks wrong. The defaults suit most games."));
+        body.Children.Add(Subtle(L.T("Only change these if the game crashes, shows no upscaler choice, or looks wrong. The defaults suit most games.")));
         foreach (var c in controls) body.Children.Add(c);
         return Expanded("If the game has problems", "game.problems", body);
     }
@@ -98,14 +98,14 @@ public sealed partial class OptiScalerOptionsView
     {
         var body = new StackPanel { Spacing = 12 };
         foreach (var c in SettingControls(card, ini, comments, gpu, "advanced")) body.Children.Add(c);
-        var edit = new Button { Content = "Edit OptiScaler.ini…" };
-        AutomationProperties.SetName(edit, "Edit OptiScaler.ini");
+        var edit = new Button { Content = L.T("Edit OptiScaler.ini…") };
+        AutomationProperties.SetName(edit, L.T("Edit OptiScaler.ini"));
         edit.Click += async (_, _) => await RawEditAsync(card, iniPath);
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { edit } };
         if (LastEdits(card.Info.Id) is { Count: > 0 } edits)
         {
-            var undo = new Button { Content = "Undo last edit" };
-            AutomationProperties.SetName(undo, "Undo the last OptiScaler.ini edit");
+            var undo = new Button { Content = L.T("Undo last edit") };
+            AutomationProperties.SetName(undo, L.T("Undo the last OptiScaler.ini edit"));
             ToolTipService.SetToolTip(undo, string.Join("\n", edits[^1].Select(v => $"[{v.Section}] {v.Key} = {v.Value}")));
             undo.Click += async (_, _) =>
             {
@@ -117,13 +117,13 @@ public sealed partial class OptiScalerOptionsView
             };
             buttons.Children.Add(undo);
         }
-        body.Children.Add(Group(buttons, Subtle("Every value OptiScaler documents, as text. Saved values are recorded like any other change, so Uninstall still puts the file back.")));
+        body.Children.Add(Group(buttons, Subtle(L.T("Every value OptiScaler documents, as text. Saved values are recorded like any other change, so Uninstall still puts the file back."))));
         return Expanded("Advanced", "game.advanced", body);
     }
 
     private static Expander Expanded(string header, string key, UIElement body)
     {
-        var expander = new Expander { Header = header, Content = body, HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Stretch };
+        var expander = new Expander { Header = L.T(header), Content = body, HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Stretch };
         AutomationProperties.SetName(expander, header);
         Helpers.Sections.Bind(expander, key);
         return expander;
@@ -141,21 +141,21 @@ public sealed partial class OptiScalerOptionsView
         };
         ScrollViewer.SetHorizontalScrollBarVisibility(text, ScrollBarVisibility.Auto);
         ScrollViewer.SetVerticalScrollBarVisibility(text, ScrollBarVisibility.Auto);
-        AutomationProperties.SetName(text, "OptiScaler.ini text");
+        AutomationProperties.SetName(text, L.T("OptiScaler.ini text"));
         var dialog = new ContentDialog
         {
-            XamlRoot = XamlRoot, Title = "Edit OptiScaler.ini", PrimaryButtonText = "Save", CloseButtonText = "Cancel", DefaultButton = ContentDialogButton.Close,
+            XamlRoot = XamlRoot, Title = L.T("Edit OptiScaler.ini"), PrimaryButtonText = L.T("Save"), CloseButtonText = L.T("Cancel"), DefaultButton = ContentDialogButton.Close,
             Content = new StackPanel
             {
                 Spacing = 8,
-                Children = { Subtle("Change values after the = sign. Changes take effect the next time the game starts; Undo last edit puts the old values back."), text }
+                Children = { Subtle(L.T("Change values after the = sign. Changes take effect the next time the game starts; Undo last edit puts the old values back.")), text }
             }
         };
         dialog.Resources["ContentDialogMaxWidth"] = 900.0;
         if (await ShowDialog(dialog) != ContentDialogResult.Primary) return;
         var (changes, refused) = OptiScalerSettings.Diff(before, text.Text);
         if (refused.Count > 0)
-            await Notice("Some lines weren't saved", $"OptiScaler.ini has no such setting: {string.Join(", ", refused.Take(8))}. Only values of settings it already has can be changed here.");
+            await Notice(L.T("Some lines weren't saved"), $"OptiScaler.ini has no such setting: {string.Join(", ", refused.Take(8))}. Only values of settings it already has can be changed here.");
         if (changes.Count == 0) return;
         var old = IniFile.Parse(before);
         var undo = changes.Select(c => new IniSetting(c.Section, c.Key, old.Get(c.Section, c.Key) ?? "auto")).ToList();
@@ -230,5 +230,5 @@ public sealed partial class OptiScalerOptionsView
     }
 
     /// <summary>The panel's heading line.</summary>
-    private static TextBlock Heading(string text) => new() { Text = text, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 4, 0, 0) };
+    private static TextBlock Heading(string text) => new() { Text = L.T(text), FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 4, 0, 0) };
 }

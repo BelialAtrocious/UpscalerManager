@@ -54,12 +54,12 @@ public static class InstallRunner
             if (!File.Exists(resultPath))
                 return new InstallResult { Message = $"The admin helper stopped without a result (exit code {process.ExitCode}). See the log in {Path.GetDirectoryName(log.FilePath)}." };
             return OptiScalerInstaller.DeserializeResult(await File.ReadAllTextAsync(resultPath))
-                   ?? new InstallResult { Message = "The admin helper's result couldn't be read." };
+                   ?? new InstallResult { Message = L.T("The admin helper's result couldn't be read.") };
         }
         catch (Win32Exception ex) when (ex.NativeErrorCode == ErrorCancelled)
         {
             log.Write("  admin prompt declined; nothing changed");
-            return new InstallResult { Message = "Windows didn't get permission to change the game folder, so nothing was changed.", PermissionRefused = true };
+            return new InstallResult { Message = L.T("Windows didn't get permission to change the game folder, so nothing was changed."), PermissionRefused = true };
         }
         finally
         {
@@ -87,9 +87,9 @@ public static class InstallRunner
         try
         {
             if (!File.Exists(planPath) || OptiScalerInstaller.Sha256(planPath) != expectedHash)
-                result = new InstallResult { Message = "The install plan was changed after it was written, so nothing was done." };
+                result = new InstallResult { Message = L.T("The install plan was changed after it was written, so nothing was done.") };
             else if (OptiScalerInstaller.DeserializePlan(File.ReadAllText(planPath)) is not { } plan)
-                result = new InstallResult { Message = "The install plan couldn't be read." };
+                result = new InstallResult { Message = L.T("The install plan couldn't be read.") };
             else if (Validate(plan, dataDir) is { } problem)
                 result = new InstallResult { Message = problem };
             else
@@ -207,7 +207,7 @@ public static class InstallRunner
             if (plan.AddFileFrom is not null && !Path.GetFullPath(plan.AddFileFrom).StartsWith(userFiles, StringComparison.OrdinalIgnoreCase))
                 return "The plan points at a file outside the app's user-files folder, so nothing was done.";
             foreach (var name in new[] { plan.AddFileAs, plan.RemoveFile }.Where(n => n is not null))
-                if (!UserFileNames.Contains(name, StringComparer.OrdinalIgnoreCase))
+                if (!UserFileNames.Contains(name, StringComparer.OrdinalIgnoreCase) && !Core.UserFiles.CommunityFsr4.IsProviderPath(name!))
                     return "The plan names a file the app doesn't manage, so nothing was done.";
             // A file of the user's in place of OptiScaler's: only the FSR 4.1.1b upscaler DLL, only from user-files.
             if (plan.OverrideFrom is not null && !Path.GetFullPath(plan.OverrideFrom).StartsWith(userFiles, StringComparison.OrdinalIgnoreCase))

@@ -72,8 +72,11 @@ public sealed class AppSettings
     /// <summary>The overlay's corner: TopLeft, TopRight, BottomLeft or BottomRight.</summary>
     public string OverlayCorner { get; set; } = "TopRight";
 
-    /// <summary>"Default FSR 4 model for new installs": Auto, Full or Lite. Existing games keep their own choice.</summary>
-    public string Fsr4ModelDefault { get; set; } = "Auto";
+    /// <summary>UI language: system, en-US or zh-CN.</summary>
+    public string Language { get; set; } = "system";
+
+    /// <summary>Last normal window bounds in physical pixels and whether it was maximized.</summary>
+    public WindowPlacement? Window { get; set; }
 
     /// <summary>The overlay's style: "Full" (panel with tiles) or "Minimal" (one line).</summary>
     public string OverlayStyle { get; set; } = "Full";
@@ -131,6 +134,15 @@ public sealed class AppSettings
 }
 
 public enum UpdateChannel { Stable, Beta }
+
+public sealed class WindowPlacement
+{
+    public int X { get; set; }
+    public int Y { get; set; }
+    public int Width { get; set; }
+    public int Height { get; set; }
+    public bool Maximized { get; set; }
+}
 
 public sealed class ComponentPreference
 {

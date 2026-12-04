@@ -29,9 +29,9 @@ public static class ReportDialog
                                 " Nothing is sent anywhere: you attach the file to a GitHub issue yourself."));
         var answer = await show(new ContentDialog
         {
-            XamlRoot = root, Title = card is null ? "Report a problem" : "Report a problem with this game",
+            XamlRoot = root, Title = card is null ? L.T("Report a problem") : L.T("Report a problem with this game"),
             Content = new ScrollViewer { Content = panel, MaxHeight = 440 },
-            PrimaryButtonText = "Save to Desktop", CloseButtonText = "Cancel", DefaultButton = ContentDialogButton.Primary
+            PrimaryButtonText = L.T("Save to Desktop"), CloseButtonText = L.T("Cancel"), DefaultButton = ContentDialogButton.Primary
         });
         if (answer != ContentDialogResult.Primary) return;
 
@@ -43,21 +43,21 @@ public static class ReportDialog
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            await show(new ContentDialog { XamlRoot = root, Title = "The report wasn't saved", Content = Text(Helpers.ScreenText.Clean(ex.Message)), CloseButtonText = "OK" });
+            await show(new ContentDialog { XamlRoot = root, Title = L.T("The report wasn't saved"), Content = Text(Helpers.ScreenText.Clean(ex.Message)), CloseButtonText = L.T("OK") });
             return;
         }
         try { Process.Start("explorer.exe", $"/select,\"{path}\"")?.Dispose(); } catch (Exception) { }
 
         var done = await show(new ContentDialog
         {
-            XamlRoot = root, Title = "Report saved",
+            XamlRoot = root, Title = L.T("Report saved"),
             Content = Text($"Saved to your Desktop as {name}. Open a GitHub issue, describe what happened, and attach this file."),
-            PrimaryButtonText = "Open GitHub Issues", CloseButtonText = "Close", DefaultButton = ContentDialogButton.Primary
+            PrimaryButtonText = L.T("Open GitHub Issues"), CloseButtonText = L.T("Close"), DefaultButton = ContentDialogButton.Primary
         });
         if (done == ContentDialogResult.Primary) await Windows.System.Launcher.LaunchUriAsync(new Uri(ProblemReports.IssuesUrl));
     }
 
-    private static TextBlock Text(string text) => new() { Text = text, TextWrapping = TextWrapping.Wrap };
+    private static TextBlock Text(string text) => new() { Text = L.T(text), TextWrapping = TextWrapping.Wrap };
 
     private static string Size(int chars) => chars < 1024 ? $"{chars} B" : chars < 1024 * 1024 ? $"{chars / 1024} KB" : $"{chars / 1024 / 1024.0:0.0} MB";
 

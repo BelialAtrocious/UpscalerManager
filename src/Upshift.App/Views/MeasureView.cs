@@ -50,27 +50,27 @@ public sealed class MeasureView : UserControl
 
         // ---- header: "Last: 4 Oct 2026, 21:30 · 87 fps average" ----
         var header = new StackPanel { Spacing = 2, Padding = new Thickness(0, 8, 0, 8) };
-        header.Children.Add(new TextBlock { Text = "Measure performance", FontWeight = FontWeights.SemiBold });
+        header.Children.Add(new TextBlock { Text = L.T("Measure performance"), FontWeight = FontWeights.SemiBold });
         header.Children.Add(new TextBlock
         {
             FontSize = 12, Foreground = Res("SubtleTextBrush"),
             Text = runs.FirstOrDefault() is { } last
                 ? $"Last: {last.Utc.ToLocalTime():d MMM yyyy, HH:mm} · {Math.Round(last.AverageFps)} fps average"
-                : "Not measured yet"
+                : L.T("Not measured yet")
         });
 
         var body = new StackPanel { Spacing = 12 };
-        body.Children.Add(Subtle("Works in any game, with or without OptiScaler."));
+        body.Children.Add(Subtle(L.T("Works in any game, with or without OptiScaler.")));
         body.Children.Add(Subtle("Records the game's frame rate with PresentMon. Nothing leaves this PC. " +
-                                 "PresentMon is Intel's free frame-timing tool, downloaded from its GitHub page the first time."));
+                                 L.T("PresentMon is Intel's free frame-timing tool, downloaded from its GitHub page the first time.")));
         body.Children.Add(Controls(card));
         if (runs.Count > 0 && VerdictBlock(runs[0]) is { } verdict) body.Children.Add(verdict);
         if (runs.Count > 0) body.Children.Add(Comparison(card, runs));
         if (runs.Count > 2) body.Children.Add(Older(card, runs.Skip(2).ToList()));
         if (runs.Count > 0) body.Children.Add(WhatToTry(card, runs[0]));
-        body.Children.Add(Subtle("Results depend on the scene you played. Treat them as a starting point."));
-        var export = new Button { Content = "Export all results…" };
-        ToolTipService.SetToolTip(export, "Every game's results on this PC as a CSV file, to combine with other PCs' results");
+        body.Children.Add(Subtle(L.T("Results depend on the scene you played. Treat them as a starting point.")));
+        var export = new Button { Content = L.T("Export all results…") };
+        ToolTipService.SetToolTip(export, L.T("Every game's results on this PC as a CSV file, to combine with other PCs' results"));
         export.Click += async (_, _) => await ExportAllAsync();
         body.Children.Add(export);
 
@@ -85,7 +85,7 @@ public sealed class MeasureView : UserControl
             Padding = new Thickness(16, 14, 16, 16), CornerRadius = new CornerRadius(8), BorderThickness = new Thickness(1),
             Background = Res("CardSurfaceBrush"), BorderBrush = Res("HairlineBrush"), Child = card2
         };
-        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(border, "Measure performance");
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(border, L.T("Measure performance"));
         Content = border;
     }
 
@@ -102,8 +102,8 @@ public sealed class MeasureView : UserControl
     private Microsoft.UI.Xaml.Controls.Primitives.ButtonBase ShareButton(GameCardViewModel card, MeasurementRun run, bool compact)
     {
         Microsoft.UI.Xaml.Controls.Primitives.ButtonBase button = compact
-            ? new Button { Content = "Note and share", Padding = new Thickness(10, 3, 10, 4) }
-            : new HyperlinkButton { Content = "Note and share", Padding = new Thickness(0), FontSize = 12 };
+            ? new Button { Content = L.T("Note and share"), Padding = new Thickness(10, 3, 10, 4) }
+            : new HyperlinkButton { Content = L.T("Note and share"), Padding = new Thickness(0), FontSize = 12 };
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(button, $"Note and share the run from {run.Utc.ToLocalTime():d MMM yyyy HH:mm}");
         var flyout = new Flyout { Placement = Microsoft.UI.Xaml.Controls.Primitives.FlyoutPlacementMode.Bottom };
         button.Click += (_, _) =>
@@ -122,7 +122,7 @@ public sealed class MeasureView : UserControl
         var preview = new Border { Child = ResultCard(card.Name, run, pc) };
         var note = new TextBox
         {
-            Header = "Your note: resolution and in-game settings", Text = run.Note ?? "", PlaceholderText = "e.g. 2560×1440, High preset, ray tracing off",
+            Header = L.T("Your note: resolution and in-game settings"), Text = run.Note ?? "", PlaceholderText = L.T("e.g. 2560×1440, High preset, ray tracing off"),
             AcceptsReturn = false, MaxLength = 200
         };
         void SaveNote()
@@ -136,16 +136,16 @@ public sealed class MeasureView : UserControl
         note.KeyDown += (_, e) => { if (e.Key == Windows.System.VirtualKey.Enter) { SaveNote(); e.Handled = true; } };
 
         var status = Subtle("");
-        var copy = new Button { Content = "Copy as text" };
+        var copy = new Button { Content = L.T("Copy as text") };
         copy.Click += (_, _) =>
         {
             SaveNote();
             var package = new Windows.ApplicationModel.DataTransfer.DataPackage();
             package.SetText(ResultSharing.Text(card.Name, run, pc));
             Windows.ApplicationModel.DataTransfer.Clipboard.SetContent(package);
-            status.Text = "Copied.";
+            status.Text = L.T("Copied.");
         };
-        var image = new Button { Content = "Save as image…" };
+        var image = new Button { Content = L.T("Save as image…") };
         image.Click += async (_, _) =>
         {
             SaveNote();
@@ -155,7 +155,7 @@ public sealed class MeasureView : UserControl
             if (result is not null && ShowDialog is not null && !flyout.IsOpen)
                 await ShowDialog(new ContentDialog
                 {
-                    Title = "Save as image", Content = new TextBlock { Text = result, TextWrapping = TextWrapping.Wrap }, CloseButtonText = "OK", XamlRoot = XamlRoot
+                    Title = L.T("Save as image"), Content = new TextBlock { Text = result, TextWrapping = TextWrapping.Wrap }, CloseButtonText = L.T("OK"), XamlRoot = XamlRoot
                 });
         };
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
@@ -165,7 +165,7 @@ public sealed class MeasureView : UserControl
         panel.Children.Add(note);
         panel.Children.Add(buttons);
         panel.Children.Add(status);
-        panel.Children.Add(Subtle("Shared results never include your Windows user name, the PC's name or any folder path."));
+        panel.Children.Add(Subtle(L.T("Shared results never include your Windows user name, the PC's name or any folder path.")));
         return panel;
     }
 
@@ -180,7 +180,7 @@ public sealed class MeasureView : UserControl
         foreach (var (label, value) in lines.Skip(1))
         {
             grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-            var l = new TextBlock { Text = label, FontSize = 12, Foreground = new Microsoft.UI.Xaml.Media.SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(255, 0x9A, 0xA4, 0xAE)) };
+            var l = new TextBlock { Text = L.T(label), FontSize = 12, Foreground = new Microsoft.UI.Xaml.Media.SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(255, 0x9A, 0xA4, 0xAE)) };
             var strong = label is "Average" or "Low (1%)" or "Max (best second)" or "Limited by";
             var v = new TextBlock { Text = value, FontSize = strong ? 14 : 12, FontWeight = strong ? FontWeights.SemiBold : FontWeights.Normal, TextWrapping = TextWrapping.Wrap, Foreground = White };
             Grid.SetRow(l, row);
@@ -193,7 +193,7 @@ public sealed class MeasureView : UserControl
         var stack = new StackPanel { Spacing = 10 };
         stack.Children.Add(new TextBlock { Text = gameName, FontSize = 18, FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap, Foreground = White });
         stack.Children.Add(grid);
-        stack.Children.Add(new TextBlock { Text = "Measured with Upshift", FontSize = 11, Foreground = new Microsoft.UI.Xaml.Media.SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(255, 0x6F, 0xC9, 0xAE)) });
+        stack.Children.Add(new TextBlock { Text = L.T("Measured with Upshift"), FontSize = 11, Foreground = new Microsoft.UI.Xaml.Media.SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(255, 0x6F, 0xC9, 0xAE)) });
         return new Border
         {
             Padding = new Thickness(18, 16, 18, 14), CornerRadius = new CornerRadius(10), Child = stack,
@@ -234,8 +234,8 @@ public sealed class MeasureView : UserControl
         if (ShowDialog is not null)
             await ShowDialog(new ContentDialog
             {
-                Title = "Export all results", Content = new TextBlock { Text = message, TextWrapping = TextWrapping.Wrap },
-                CloseButtonText = "OK", XamlRoot = XamlRoot
+                Title = L.T("Export all results"), Content = new TextBlock { Text = message, TextWrapping = TextWrapping.Wrap },
+                CloseButtonText = L.T("OK"), XamlRoot = XamlRoot
             });
     }
 
@@ -249,15 +249,15 @@ public sealed class MeasureView : UserControl
     private static FrameworkElement OverlayRow()
     {
         var settings = AppServices.Settings.Current;
-        var toggle = new ToggleSwitch { Header = "Show overlay while measuring", IsOn = settings.MeasureOverlay };
-        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(toggle, "Show overlay while measuring");
+        var toggle = new ToggleSwitch { Header = L.T("Show overlay while measuring"), IsOn = settings.MeasureOverlay };
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(toggle, L.T("Show overlay while measuring"));
         toggle.Toggled += (_, _) =>
         {
             var s = AppServices.Settings.Current;
             s.MeasureOverlay = toggle.IsOn;
             AppServices.Settings.Save(s);
         };
-        var change = new HyperlinkButton { Content = "Choose what it shows", Padding = new Thickness(0), VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(0, 0, 0, 6) };
+        var change = new HyperlinkButton { Content = L.T("Choose what it shows"), Padding = new Thickness(0), VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(0, 0, 0, 6) };
         change.Click += (_, _) => { SettingsPage.RequestedCategory = "measure"; (App.MainAppWindow as MainWindow)?.ShowPage("settings"); };
         var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 16, Children = { toggle, change } };
         var panel = new StackPanel { Spacing = 2, Children = { row, Subtle($"Live FPS in a corner of the game. {Measurement.OverlayKeyName} hides it.") } };
@@ -266,7 +266,7 @@ public sealed class MeasureView : UserControl
         {
             FontSize = 12, TextWrapping = TextWrapping.Wrap, Foreground = Res("SubtleTextBrush"), Margin = new Thickness(0, 2, 0, 0),
             Text = "To record it in a video, use borderless or windowed mode and your recorder's screen or display capture. " +
-                   "Game-only capture (OBS Game Capture, Xbox Game Bar) won't include it."
+                   L.T("Game-only capture (OBS Game Capture, Xbox Game Bar) won't include it.")
         });
         return panel;
     }
@@ -285,7 +285,7 @@ public sealed class MeasureView : UserControl
             switch (Measurement.State)
             {
                 case MeasureState.Preparing:
-                    status.Text = "Getting ready…";
+                    status.Text = L.T("Getting ready…");
                     break;
                 case MeasureState.Armed when Measurement.CountdownUntilUtc is not null:
                     status.Text = Countdown();
@@ -318,23 +318,23 @@ public sealed class MeasureView : UserControl
             }
             if (Measurement.State == MeasureState.Measuring)
             {
-                var stop = new Button { Content = "Stop and keep result" };
+                var stop = new Button { Content = L.T("Stop and keep result") };
                 stop.Click += (_, _) => Measurement.StopEarly();
                 buttons.Children.Add(stop);
             }
-            var cancel = new Button { Content = "Cancel" };
-            Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(cancel, "Cancel measuring");
+            var cancel = new Button { Content = L.T("Cancel") };
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(cancel, L.T("Cancel measuring"));
             cancel.Click += (_, _) => Measurement.Cancel();
             buttons.Children.Add(cancel);
         }
         else
         {
-            var measure = new Button { Content = "Measure this game", Style = (Style)Application.Current.Resources["AccentButtonStyle"] };
+            var measure = new Button { Content = L.T("Measure this game"), Style = (Style)Application.Current.Resources["AccentButtonStyle"] };
             measure.Click += async (_, _) => await MeasureAsync(card);
             buttons.Children.Add(measure);
             buttons.Children.Add(LengthBox());
             if (Measurement.State != MeasureState.Idle && Measurement.GameId is not null)
-                panel.Children.Add(Subtle("A measurement is armed for another game; this replaces it."));
+                panel.Children.Add(Subtle(L.T("A measurement is armed for another game; this replaces it.")));
         }
         panel.Children.Add(buttons);
         panel.Children.Add(OverlayRow());
@@ -383,7 +383,7 @@ public sealed class MeasureView : UserControl
             SpinButtonPlacementMode = NumberBoxSpinButtonPlacementMode.Hidden,
             ValidationMode = NumberBoxValidationMode.InvalidInputOverwritten, VerticalAlignment = VerticalAlignment.Center
         };
-        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(box, "Measuring length in seconds");
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(box, L.T("Measuring length in seconds"));
         ToolTipService.SetToolTip(box, $"How long to measure, in seconds ({MeasureThresholds.MinSeconds} to {MeasureThresholds.MaxSeconds}).");
         box.ValueChanged += (_, e) =>
         {
@@ -396,7 +396,7 @@ public sealed class MeasureView : UserControl
         };
         var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, VerticalAlignment = VerticalAlignment.Center };
         row.Children.Add(box);
-        row.Children.Add(new TextBlock { Text = "seconds", VerticalAlignment = VerticalAlignment.Center });
+        row.Children.Add(new TextBlock { Text = L.T("seconds"), VerticalAlignment = VerticalAlignment.Center });
         return row;
     }
 
@@ -406,9 +406,9 @@ public sealed class MeasureView : UserControl
         {
             var answer = await ShowDialog(new ContentDialog
             {
-                Title = "Measure performance",
+                Title = L.T("Measure performance"),
                 Content = new TextBlock { Text = Measurement.PermissionExplanation, TextWrapping = TextWrapping.Wrap },
-                PrimaryButtonText = "Continue", CloseButtonText = "Cancel", DefaultButton = ContentDialogButton.Primary,
+                PrimaryButtonText = L.T("Continue"), CloseButtonText = L.T("Cancel"), DefaultButton = ContentDialogButton.Primary,
                 XamlRoot = XamlRoot
             });
             if (answer != ContentDialogResult.Primary) return;
@@ -472,7 +472,7 @@ public sealed class MeasureView : UserControl
             grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
             void Cell(string text, int column, bool subtle = false)
             {
-                var block = new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap, FontSize = 13 };
+                var block = new TextBlock { Text = L.T(text), TextWrapping = TextWrapping.Wrap, FontSize = 13 };
                 if (strong && column > 0) block.FontWeight = FontWeights.SemiBold;
                 if (subtle) block.Foreground = Res("SubtleTextBrush");
                 Grid.SetRow(block, row);
@@ -525,7 +525,7 @@ public sealed class MeasureView : UserControl
         foreach (var (run, column) in new[] { (latest, 1), (previous, 2) })
         {
             if (run is null) continue;
-            var delete = new HyperlinkButton { Content = "Delete", Padding = new Thickness(0), FontSize = 12 };
+            var delete = new HyperlinkButton { Content = L.T("Delete"), Padding = new Thickness(0), FontSize = 12 };
             Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(delete, $"Delete the run from {run.Utc.ToLocalTime():d MMM yyyy HH:mm}");
             delete.Click += (_, _) => Delete(card, run);
             var links = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 12 };
@@ -551,12 +551,12 @@ public sealed class MeasureView : UserControl
             });
         }
         if (latest.FrameGenOn)
-            panel.Children.Add(Subtle("The latest run had frame generation on: its frame rate includes generated frames, which look smoother but don't make the game respond faster."));
+            panel.Children.Add(Subtle(L.T("The latest run had frame generation on: its frame rate includes generated frames, which look smoother but don't make the game respond faster.")));
         if (previous is not null && latest.FrameGenOn != previous.FrameGenOn)
             panel.Children.Add(new InfoBar
             {
-                IsOpen = true, IsClosable = false, Severity = InfoBarSeverity.Warning, Title = "Not a like-for-like comparison",
-                Message = "Only one of these runs had frame generation on. Its frame rate counts generated frames, so it isn't directly comparable with the other."
+                IsOpen = true, IsClosable = false, Severity = InfoBarSeverity.Warning, Title = L.T("Not a like-for-like comparison"),
+                Message = L.T("Only one of these runs had frame generation on. Its frame rate counts generated frames, so it isn't directly comparable with the other.")
             });
         panel.Children.Insert(0, new Border
         {
@@ -570,7 +570,7 @@ public sealed class MeasureView : UserControl
     private FrameworkElement Older(GameCardViewModel card, List<MeasurementRun> older)
     {
         var panel = new StackPanel { Spacing = 4 };
-        panel.Children.Add(new TextBlock { Text = "Older runs", FontWeight = FontWeights.SemiBold, FontSize = 13 });
+        panel.Children.Add(new TextBlock { Text = L.T("Older runs"), FontWeight = FontWeights.SemiBold, FontSize = 13 });
         foreach (var run in older)
         {
             var line = new Grid { ColumnSpacing = 12 };
@@ -582,9 +582,9 @@ public sealed class MeasureView : UserControl
                 Text = $"{run.Utc.ToLocalTime():d MMM yyyy, HH:mm} · {Math.Round(run.AverageFps)} fps average · low points {Math.Round(run.LowFps)} fps" +
                        $" · max {Fps(run.MaxFps)} · {RunLength(run)} · {VerdictText(run)}" +
                        $" · GPU {Percent(run.GpuPercent)}, CPU {CpuText(run)}" +
-                       (run.FrameGenOn ? " · frame generation on" : "") + $" · {run.Settings.Upscaler}" + (run.Note is { Length: > 0 } n ? $" · {n}" : "")
+                       (run.FrameGenOn ? L.T(" · frame generation on") : "") + $" · {run.Settings.Upscaler}" + (run.Note is { Length: > 0 } n ? $" · {n}" : "")
             });
-            var delete = new Button { Content = "Delete", Padding = new Thickness(10, 3, 10, 4) };
+            var delete = new Button { Content = L.T("Delete"), Padding = new Thickness(10, 3, 10, 4) };
             Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(delete, $"Delete the run from {run.Utc.ToLocalTime():d MMM yyyy HH:mm}");
             delete.Click += (_, _) => Delete(card, run);
             var actions = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, VerticalAlignment = VerticalAlignment.Center };
@@ -628,7 +628,7 @@ public sealed class MeasureView : UserControl
     {
         if (latest.Bottleneck is not { } b) return null;
         var panel = new StackPanel { Spacing = 4 };
-        panel.Children.Add(new TextBlock { Text = b.Title + (b.LessCertain ? " (less certain)" : ""), FontWeight = FontWeights.SemiBold, FontSize = 14 });
+        panel.Children.Add(new TextBlock { Text = b.Title + (b.LessCertain ? L.T(" (less certain)") : ""), FontWeight = FontWeights.SemiBold, FontSize = 14 });
         panel.Children.Add(Helpers.Hints.Note(b.Advice, 13));
         if (b.Caution is { } caution) panel.Children.Add(Subtle(caution));
         return panel;
@@ -652,14 +652,14 @@ public sealed class MeasureView : UserControl
     private FrameworkElement WhatToTry(GameCardViewModel card, MeasurementRun latest)
     {
         var panel = new StackPanel { Spacing = 8 };
-        panel.Children.Add(new TextBlock { Text = "What to try", FontWeight = FontWeights.SemiBold, FontSize = 13 });
+        panel.Children.Add(new TextBlock { Text = L.T("What to try"), FontWeight = FontWeights.SemiBold, FontSize = 13 });
         var refresh = latest.RefreshHz ?? Helpers.Display.Pick(Helpers.Display.All(), AppServices.Settings.Current.FrameCapDisplay)?.RefreshHz;
         double? currentCap = null;
         if (card.Info.TargetDir is { } dir && File.Exists(Path.Combine(dir, "OptiScaler.ini")))
             currentCap = OptiScalerOptions.CurrentFrameCap(IniFile.Load(Path.Combine(dir, "OptiScaler.ini")));
         var advice = MeasureAdvice.For(latest, refresh, currentCap);
         if (advice.Count == 0)
-            panel.Children.Add(Subtle("Nothing stands out: the game runs steadily at a good frame rate."));
+            panel.Children.Add(Subtle(L.T("Nothing stands out: the game runs steadily at a good frame rate.")));
 
         foreach (var item in advice)
         {
@@ -698,8 +698,8 @@ public sealed class MeasureView : UserControl
             if (ShowDialog is not null && result is not null)
                 await ShowDialog(new ContentDialog
                 {
-                    Title = "The frame cap wasn't set", Content = new TextBlock { Text = result.Message, TextWrapping = TextWrapping.Wrap },
-                    CloseButtonText = "OK", XamlRoot = XamlRoot
+                    Title = L.T("The frame cap wasn't set"), Content = new TextBlock { Text = result.Message, TextWrapping = TextWrapping.Wrap },
+                    CloseButtonText = L.T("OK"), XamlRoot = XamlRoot
                 });
         }
         Build();

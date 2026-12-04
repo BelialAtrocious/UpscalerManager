@@ -103,6 +103,10 @@ public sealed class InstallPlan
     /// <summary>Configure only: an override to take out again (OptiScaler's own copy comes back).</summary>
     public string? RemoveOverride { get; set; }
 
+    /// <summary>Configure only: atomically set/clear the independently installed community provider record.</summary>
+    public bool ChangeCommunityFsr4 { get; set; }
+    public UserFiles.CommunityFsr4Selection? CommunityFsr4 { get; set; }
+
     /// <summary>
     /// Upscaler file updates and restores: the files, relative to TargetDir, which for these operations is the game's
     /// install folder (not the exe folder), since DLLs can sit anywhere in the game.
@@ -258,6 +262,9 @@ public sealed class InstallManifest
 
     /// <summary>Every OptiScaler.ini value this app changed after copying it, with the value it replaced.</summary>
     public List<IniChange> IniChanges { get; set; } = new();
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public UserFiles.CommunityFsr4Selection? CommunityFsr4 { get; set; }
 
     public UpdateRecord? LastUpdate { get; set; }
     public RepairRecord? LastRepair { get; set; }
@@ -693,6 +700,8 @@ public static partial class OptiScalerInstaller
             {
                 var relative = Path.GetRelativePath(target, file);
                 if (keptPaths.Contains(relative)) continue;
+                // Custom provider trees can also contain files the user installed independently. Only recorded files are ours.
+                if (relative.Replace('\\', '/').Split('/').Contains("custom", StringComparer.OrdinalIgnoreCase)) continue;
                 try { File.Delete(file); log.Write($"  removed {relative} (written by OptiScaler while running)"); }
                 catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { result.LeftBehind.Add(relative); }
             }
@@ -988,6 +997,22 @@ public static partial class OptiScalerInstaller
         var iniEntry = manifest.Added.FirstOrDefault(f => f.Path.Equals("OptiScaler.ini", StringComparison.OrdinalIgnoreCase));
         if (plan.IniSettings.Count > 0 && !File.Exists(iniPath))
             return Refuse(log, "OptiScaler.ini is missing from the game folder.");
+        if (manifest.CommunityFsr4 is { } recordedProvider && !UserFiles.CommunityFsr4.IsProviderPath(recordedProvider.Path))
+            return Refuse(log, "The community provider record has an invalid path, so nothing was changed.");
+
+        // Every ordinary upscaler/HelixSR selection also removes the active custom FSR provider in the same transaction.
+        if (!plan.ChangeCommunityFsr4 && manifest.CommunityFsr4 is { } community
+            && plan.IniSettings.Any(s => s.Section.Equals("Upscalers", StringComparison.OrdinalIgnoreCase)
+                && s.Key.Equals("Dx12Upscaler", StringComparison.OrdinalIgnoreCase)
+                && !string.Equals(s.Value, UserFiles.CommunityFsr4.ProviderName, StringComparison.OrdinalIgnoreCase)))
+        {
+            if (plan.RemoveFile is not null && !plan.RemoveFile.Equals(community.Path, StringComparison.OrdinalIgnoreCase))
+                return Refuse(log, "Remove the community FSR provider before changing this other file.");
+            plan.IniSettings = UserFiles.CommunityFsr4.RestoreSettings(community, IniFile.Load(iniPath)).Concat(plan.IniSettings).ToList();
+            plan.RemoveFile = community.Path;
+            plan.ChangeCommunityFsr4 = true;
+            plan.CommunityFsr4 = null;
+        }
 
         // ---- 1. Check everything before anything changes, so a refusal never leaves half a change behind ----
         // Only keys that exist in OptiScaler's own ini can be written, so a plan can't add arbitrary settings. Putting a
@@ -1018,6 +1043,8 @@ public static partial class OptiScalerInstaller
                                && !addName.Equals(plan.RemoveFile, StringComparison.OrdinalIgnoreCase);
             if (stillManaged) return Refuse(log, $"{addName} is already managed by this app; remove it first.");
             if (!File.Exists(addFrom)) return Refuse(log, $"Your {addName} isn't in Upshift's folder any more. Add it again in Settings.");
+            if (plan.CommunityFsr4 is { } selected && (selected.Path != addName || Sha256(addFrom) != selected.Sha256))
+                return Refuse(log, "The imported community FSR file changed. Import the archive again.");
         }
 
         FileOverride? removeOverride = null;
@@ -1157,7 +1184,10 @@ public static partial class OptiScalerInstaller
                 log.Write($"  your {plan.OverrideKind} file is now {overrideName} (OptiScaler's copy kept in {backupRelative})");
             }
 
+            if (plan.CommunityFsr4 is { } copied && Sha256(Path.Combine(target, copied.Path)) != copied.Sha256)
+                throw new IOException("The copied community FSR provider does not match the selected model.");
             if (manifest.Overrides is { Count: 0 }) manifest.Overrides = null;
+            if (plan.ChangeCommunityFsr4) manifest.CommunityFsr4 = plan.CommunityFsr4;
             WriteManifest(target, manifest);
             // Nothing to undo any more: drop the temporary copies.
             foreach (var temp in Directory.EnumerateFiles(target, "*.upshift-undo", SearchOption.AllDirectories).ToList())
@@ -1213,7 +1243,8 @@ public static partial class OptiScalerInstaller
     /// written once chosen, and the game asks on first launch while it's missing.
     /// </summary>
     private static bool IsAddableIniKey(string section, string key) =>
-        section.Equals("DlssNr", StringComparison.OrdinalIgnoreCase) && key.Equals("NrBackend", StringComparison.OrdinalIgnoreCase);
+        section.Equals("DlssNr", StringComparison.OrdinalIgnoreCase) && key.Equals("NrBackend", StringComparison.OrdinalIgnoreCase)
+        || section.Equals(UserFiles.CommunityFsr4.ProviderName, StringComparison.OrdinalIgnoreCase) && key.Equals("UpscalerIndex", StringComparison.OrdinalIgnoreCase);
 
     /// <summary>
     /// Writes ini values and records each first change with the value it replaced. A null value puts the original back
@@ -1241,6 +1272,7 @@ public static partial class OptiScalerInstaller
             {
                 if (change is null) continue;
                 if (change.Original is not null) ini.Set(setting.Section, setting.Key, change.Original);
+                else ini.Remove(setting.Section, setting.Key);
                 manifest.IniChanges.Remove(change);
                 log.Write($"  ini [{setting.Section}] {setting.Key}: {before} -> {change.Original} (put back)");
                 continue;

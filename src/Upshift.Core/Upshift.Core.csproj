@@ -21,6 +21,7 @@
     <EmbeddedResource Include="Catalog\catalog.v2.json" LogicalName="catalog.json" />
     <!-- store.json stays as 1.7.0 shipped it (1.7.0 reads it from main); 1.8+ embed and read store.v2.json. -->
     <EmbeddedResource Include="Catalog\store.v2.json" LogicalName="store.json" />
+    <EmbeddedResource Include="Localization\zh-CN.json" LogicalName="zh-CN.json" />
     <None Include="Catalog\store.json" />
   </ItemGroup>
 

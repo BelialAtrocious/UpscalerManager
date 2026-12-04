@@ -24,21 +24,21 @@ public sealed class OverlaySettingsView : UserControl
         var settings = AppServices.Settings.Current;
         var items = OverlayItems.Normalize(settings.OverlayItems);
 
-        var show = new ToggleSwitch { IsOn = settings.MeasureOverlay, OnContent = "On", OffContent = "Off" };
-        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(show, "Show overlay while measuring");
+        var show = new ToggleSwitch { IsOn = settings.MeasureOverlay, OnContent = L.T("On"), OffContent = L.T("Off") };
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(show, L.T("Show overlay while measuring"));
         show.Toggled += (_, _) => Save(s => s.MeasureOverlay = show.IsOn);
 
         var style = new RadioButtons { MaxColumns = 2 };
-        style.Items.Add(new RadioButton { Content = "Full", Tag = "Full" });
-        style.Items.Add(new RadioButton { Content = "Minimal (one line)", Tag = "Minimal" });
+        style.Items.Add(new RadioButton { Content = L.T("Full"), Tag = "Full" });
+        style.Items.Add(new RadioButton { Content = L.T("Minimal (one line)"), Tag = "Minimal" });
         style.SelectedIndex = string.Equals(settings.OverlayStyle, "Minimal", StringComparison.OrdinalIgnoreCase) ? 1 : 0;
-        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(style, "Overlay style");
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(style, L.T("Overlay style"));
         style.SelectionChanged += (_, _) => Save(s => s.OverlayStyle = style.SelectedIndex == 1 ? "Minimal" : "Full");
 
         var corner = new ComboBox { MinWidth = 150 };
-        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(corner, "Overlay corner");
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(corner, L.T("Overlay corner"));
         foreach (var (value, label) in new[] { ("TopLeft", "Top left"), ("TopRight", "Top right"), ("BottomLeft", "Bottom left"), ("BottomRight", "Bottom right") })
-            corner.Items.Add(new ComboBoxItem { Content = label, Tag = value });
+            corner.Items.Add(new ComboBoxItem { Content = L.T(label), Tag = value });
         var currentCorner = MeasureOverlay.ParseCorner(settings.OverlayCorner).ToString();
         corner.SelectedItem = corner.Items.OfType<ComboBoxItem>().First(i => (string)i.Tag == currentCorner);
         corner.SelectionChanged += (_, _) =>
@@ -49,7 +49,7 @@ public sealed class OverlaySettingsView : UserControl
         var opacityText = new TextBlock { Text = $"{Math.Clamp(settings.OverlayOpacity, 30, 100)}%", VerticalAlignment = VerticalAlignment.Center, MinWidth = 40 };
         var opacity = new Slider { Minimum = 30, Maximum = 100, StepFrequency = 5, Value = Math.Clamp(settings.OverlayOpacity, 30, 100), Width = 220 };
         opacity.ThumbToolTipValueConverter = null;
-        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(opacity, "Overlay panel opacity");
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(opacity, L.T("Overlay panel opacity"));
         opacity.ValueChanged += (_, _) =>
         {
             opacityText.Text = $"{(int)Math.Round(opacity.Value)}%";
@@ -61,15 +61,15 @@ public sealed class OverlaySettingsView : UserControl
         var boxes = new StackPanel { Spacing = 0 };
         foreach (var (key, label) in OverlayItems.All)
         {
-            var box = new CheckBox { Content = label, IsChecked = items.Contains(key), MinHeight = 28, Padding = new Thickness(6, 4, 0, 0) };
-            Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(box, "Show on overlay: " + label);
+            var box = new CheckBox { Content = L.T(label), IsChecked = items.Contains(key), MinHeight = 28, Padding = new Thickness(6, 4, 0, 0) };
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(box, L.T("Show on overlay: ") + label);
             box.Checked += (_, _) => SetItem(key, true);
             box.Unchecked += (_, _) => SetItem(key, false);
             boxes.Children.Add(box);
         }
         boxes.Children.Add(new TextBlock
         {
-            Text = "Figures come from PresentMon and Windows' own counters. Anything a game or PC doesn't report shows —.",
+            Text = L.T("Figures come from PresentMon and Windows' own counters. Anything a game or PC doesn't report shows —."),
             FontSize = 12, TextWrapping = TextWrapping.Wrap, MaxWidth = 260, Margin = new Thickness(0, 6, 0, 0),
             Foreground = (Brush)Application.Current.Resources["SubtleTextBrush"]
         });
@@ -78,7 +78,7 @@ public sealed class OverlaySettingsView : UserControl
         var phase = new RadioButtons { MaxColumns = 3 };
         foreach (var p in new[] { "Ready", "Recording", "Result" }) phase.Items.Add(new RadioButton { Content = p });
         phase.SelectedIndex = 1;
-        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(phase, "Preview state");
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(phase, L.T("Preview state"));
         phase.SelectionChanged += (_, _) => { _previewPhase = (OverlayPhase)Math.Max(0, phase.SelectedIndex); Redraw(); };
         var backdrop = new Border
         {
@@ -94,8 +94,8 @@ public sealed class OverlaySettingsView : UserControl
                 }
             }
         };
-        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(backdrop, "Overlay preview");
-        var previewColumn = new StackPanel { Spacing = 8, Children = { new TextBlock { Text = "Preview", FontWeight = Microsoft.UI.Text.FontWeights.SemiBold }, phase, backdrop } };
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(backdrop, L.T("Overlay preview"));
+        var previewColumn = new StackPanel { Spacing = 8, Children = { new TextBlock { Text = L.T("Preview"), FontWeight = Microsoft.UI.Text.FontWeights.SemiBold }, phase, backdrop } };
 
         var grid = new Grid { ColumnSpacing = 32 };
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
@@ -110,15 +110,15 @@ public sealed class OverlaySettingsView : UserControl
             Spacing = 6, Margin = new Thickness(0, 4, 0, 4),
             Children =
             {
-                new Helpers.SettingsCard { Header = "Show overlay while measuring", Description = "Live figures on the game's screen; Shift+F10 hides it.", Action = show, Keywords = "overlay show" },
-                new Helpers.SettingsCard { Header = "Style", Description = "Full panel, or one line.", Action = style, Keywords = "overlay minimal full" },
-                new Helpers.SettingsCard { Header = "Corner", Description = "Where it sits on the game's screen.", Action = corner, Keywords = "overlay position" },
+                new Helpers.SettingsCard { Header = L.T("Show overlay while measuring"), Description = L.T("Live figures on the game's screen; Shift+F10 hides it."), Action = show, Keywords = "overlay show" },
+                new Helpers.SettingsCard { Header = L.T("Style"), Description = L.T("Full panel, or one line."), Action = style, Keywords = "overlay minimal full" },
+                new Helpers.SettingsCard { Header = L.T("Corner"), Description = L.T("Where it sits on the game's screen."), Action = corner, Keywords = "overlay position" },
                 new Helpers.SettingsCard
                 {
-                    Header = "Panel opacity", Description = "How much of the game shows through.", Keywords = "overlay transparency",
+                    Header = L.T("Panel opacity"), Description = L.T("How much of the game shows through."), Keywords = "overlay transparency",
                     Action = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { opacity, opacityText } }
                 },
-                new Helpers.SettingsCard { Header = "Show on overlay", Description = "What it shows, with a preview.", Wide = true, Action = grid, Keywords = "overlay items preview" }
+                new Helpers.SettingsCard { Header = L.T("Show on overlay"), Description = L.T("What it shows, with a preview."), Wide = true, Action = grid, Keywords = "overlay items preview" }
             }
         };
         Loaded += (_, _) => { _loading = false; Redraw(); };

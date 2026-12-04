@@ -62,6 +62,7 @@ public static class AppUpdates
     {
         get
         {
+            if (!Core.Services.AppIdentity.ApplicationUpdatesEnabled) return false;
             try { return Manager.IsInstalled; }
             catch (Exception) { return false; }
         }
@@ -77,6 +78,11 @@ public static class AppUpdates
     /// <summary>Checks for a newer Upshift (also run by "Check now" on the Updates page).</summary>
     public static async Task CheckAsync()
     {
+        if (!Core.Services.AppIdentity.ApplicationUpdatesEnabled)
+        {
+            Set(AppUpdateState.NotInstalled, L.T("Independent local build. Install new Upscaler Manager packages manually; upstream Upshift self-updates are disabled."));
+            return;
+        }
         if (!await Gate.WaitAsync(0)) return;
         try
         {
@@ -123,6 +129,7 @@ public static class AppUpdates
     /// <summary>Downloads the update found by the last check, then closes Upshift, applies it and starts it again.</summary>
     public static async Task DownloadAndRestartAsync()
     {
+        if (!Core.Services.AppIdentity.ApplicationUpdatesEnabled) return;
         if (_update is not { } update) return;
         if (!await Gate.WaitAsync(0)) return;
         var version = AvailableVersion;

@@ -11,29 +11,24 @@ namespace Upshift.App;
 
 public sealed partial class MainWindow : Window
 {
+    private readonly Theme _theme;
+    private readonly WindowState _windowState;
+
     public MainWindow()
     {
         InitializeComponent();
 
         ExtendsContentIntoTitleBar = true;
         SetTitleBar(AppTitleBar);
-        var titleBar = AppWindow.TitleBar;
-        titleBar.PreferredTheme = TitleBarTheme.Light;
-        titleBar.ButtonBackgroundColor = Colors.Transparent;
-        titleBar.ButtonInactiveBackgroundColor = Colors.Transparent;
-        titleBar.ButtonForegroundColor = ColorHelper.FromArgb(255, 0x1B, 0x1B, 0x1B);
-        titleBar.ButtonInactiveForegroundColor = ColorHelper.FromArgb(255, 0x8A, 0x8D, 0x93);
-        titleBar.ButtonHoverBackgroundColor = ColorHelper.FromArgb(255, 0xE6, 0xE8, 0xEB);
-        titleBar.ButtonHoverForegroundColor = ColorHelper.FromArgb(255, 0x1B, 0x1B, 0x1B);
-        titleBar.ButtonPressedBackgroundColor = ColorHelper.FromArgb(255, 0xD6, 0xD9, 0xDD);
-        titleBar.ButtonPressedForegroundColor = ColorHelper.FromArgb(255, 0x1B, 0x1B, 0x1B);
         SystemBackdrop = new MicaBackdrop();
-        AppWindow.Resize(new SizeInt32(1440, 920));
+        _theme = new Theme(this);
+        _windowState = new WindowState(this);
+        Closed += (_, _) => { _windowState.Dispose(); _theme.Dispose(); };
 
         // Window and taskbar icon, and the logo in the title bar, from the Assets folder next to Upshift.exe.
         var assets = AppInfo.AssetsDir;
-        AppWindow.SetIcon(Path.Combine(assets, "Upshift.ico"));
-        TitleBarLogo.Source = new Microsoft.UI.Xaml.Media.Imaging.SvgImageSource(new Uri(Path.Combine(assets, "Upshift.svg")));
+        AppWindow.SetIcon(Path.Combine(assets, Core.Services.AppIdentity.IconName));
+        TitleBarLogo.Source = new Microsoft.UI.Xaml.Media.Imaging.SvgImageSource(new Uri(Path.Combine(assets, Core.Services.AppIdentity.LogoName)));
 
         NavigateTo(typeof(LibraryPage));
 #if DEBUG
@@ -43,6 +38,13 @@ public sealed partial class MainWindow : Window
         snapTimer.Interval = TimeSpan.FromMilliseconds(500);
         snapTimer.Tick += async (_, _) =>
         {
+            var themeRequest = Path.Combine(AppServices.DataDir, "theme-request.txt");
+            if (Environment.GetEnvironmentVariable("UPSHIFT_TEST_DATA") is not null && File.Exists(themeRequest))
+            {
+                var requested = File.ReadAllText(themeRequest).Trim();
+                File.Delete(themeRequest);
+                ((FrameworkElement)Content).RequestedTheme = requested == "light" ? ElementTheme.Light : ElementTheme.Dark;
+            }
             var request = Path.Combine(AppServices.DataDir, "snap-request.txt");
             if (!File.Exists(request)) return;
             var target = File.ReadAllText(request).Trim();
@@ -118,8 +120,8 @@ public sealed partial class MainWindow : Window
             }
             var dialog = new ContentDialog
             {
-                Title = "This PC", Content = grid, XamlRoot = Content.XamlRoot,
-                PrimaryButtonText = "Copy as text", CloseButtonText = "Close", DefaultButton = ContentDialogButton.Close
+                Title = L.T("This PC"), Content = grid, XamlRoot = Content.XamlRoot,
+                PrimaryButtonText = L.T("Copy as text"), CloseButtonText = L.T("Close"), DefaultButton = ContentDialogButton.Close
             };
             dialog.PrimaryButtonClick += (_, args) =>
             {
@@ -127,7 +129,7 @@ public sealed partial class MainWindow : Window
                 package.SetText(pc.Text());
                 Windows.ApplicationModel.DataTransfer.Clipboard.SetContent(package);
                 args.Cancel = true;   // stays open
-                dialog.PrimaryButtonText = "Copied";
+                dialog.PrimaryButtonText = L.T("Copied");
             };
             await dialog.ShowAsync();
         }
@@ -150,7 +152,7 @@ public sealed partial class MainWindow : Window
             AppUpdateBar.IsOpen = false;
             return;
         }
-        AppUpdateBar.Title = "Update for Upshift";
+        AppUpdateBar.Title = L.T("Update for Upshift");
         AppUpdateBar.Message = Services.AppUpdates.Message;
         if (AppUpdateBar.ActionButton is Button button) button.IsEnabled = state == Services.AppUpdateState.Available;
         if (!_appUpdateBarDismissed) AppUpdateBar.IsOpen = true;
@@ -161,12 +163,11 @@ public sealed partial class MainWindow : Window
     private async Task ShowGpuAsync()
     {
         var gpu = await AppServices.GetGpuAsync();
-        GpuNameText.Text = gpu?.Name ?? "Not detected";
-        GpuGenText.Text = gpu?.Generation ?? "Unknown";
+        GpuNameText.Text = gpu?.Name ?? L.T("Not detected");
+        GpuGenText.Text = gpu?.Generation ?? L.T("Unknown");
 
-        var (background, foreground) = Ui.VendorColors(gpu?.Vendor ?? Core.Models.GpuVendor.Unknown);
-        GpuChip.Background = Ui.Brush(background);
-        GpuGenText.Foreground = Ui.Brush(foreground);
+        GpuChip.Background = (Brush)Application.Current.Resources["ChipSurfaceBrush"];
+        GpuGenText.Foreground = (Brush)Application.Current.Resources["ChipTextBrush"];
         await ShowAmdnrNoteAsync();
     }
 
@@ -193,8 +194,8 @@ public sealed partial class MainWindow : Window
             };
             var dialog = new ContentDialog
             {
-                Title = "Upshift and AMDNR", Content = text, XamlRoot = Content.XamlRoot,
-                PrimaryButtonText = "Get AMDNR Launcher", CloseButtonText = "Not now", DefaultButton = ContentDialogButton.Primary
+                Title = L.T("Upshift and AMDNR"), Content = text, XamlRoot = Content.XamlRoot,
+                PrimaryButtonText = L.T("Get AMDNR Launcher"), CloseButtonText = L.T("Not now"), DefaultButton = ContentDialogButton.Primary
             };
             settings.AmdnrNoteShownFor = version;
             try { AppServices.Settings.Save(settings); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }

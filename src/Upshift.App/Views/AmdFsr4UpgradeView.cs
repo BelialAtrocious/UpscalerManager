@@ -80,10 +80,10 @@ public sealed class AmdFsr4UpgradeView : CardPart
         var header = "Allow AMD's FSR 4 upgrade" + (testing ? " (testing)" : "");
         var toggle = new ToggleSwitch
         {
-            Header = header, IsOn = record is not null || byDriver,
+            Header = L.T(header), IsOn = record is not null || byDriver,
             IsEnabled = !_busy && !pretend && !byDriver && (record is not null || offer is Fsr4UpgradeOffer.Offered or Fsr4UpgradeOffer.OfferedTesting)
         };
-        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(toggle, "Allow AMD's FSR 4 upgrade");
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(toggle, L.T("Allow AMD's FSR 4 upgrade"));
         toggle.Toggled += async (_, _) =>
         {
             if (_busy || toggle.IsOn == (record is not null)) return;
@@ -91,7 +91,7 @@ public sealed class AmdFsr4UpgradeView : CardPart
         };
 
         var panel = new StackPanel { Spacing = 6 };
-        panel.Children.Add(new TextBlock { Text = "AMD's FSR 4 upgrade", FontWeight = FontWeights.SemiBold, FontSize = 15 });
+        panel.Children.Add(new TextBlock { Text = L.T("AMD's FSR 4 upgrade"), FontWeight = FontWeights.SemiBold, FontSize = 15 });
         if (game.HasAntiCheat)
             panel.Children.Add(Warning(UpscalerFiles.AntiCheatNote(game)));
         else if (game.Source == GameSourceKind.BattleNet)
@@ -109,7 +109,7 @@ public sealed class AmdFsr4UpgradeView : CardPart
             Padding = new Thickness(16, 14, 16, 16), CornerRadius = new CornerRadius(8), BorderThickness = new Thickness(1),
             Background = Res("CardSurfaceBrush"), BorderBrush = Res("HairlineBrush"), Child = panel
         };
-        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(border, "AMD's FSR 4 upgrade");
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(border, L.T("AMD's FSR 4 upgrade"));
         return border;
     }
 
@@ -138,7 +138,7 @@ public sealed class AmdFsr4UpgradeView : CardPart
 
     private static TextBlock Line(string text, bool subtle) => new()
     {
-        Text = text, FontSize = 12, TextWrapping = TextWrapping.Wrap,
+        Text = L.T(text), FontSize = 12, TextWrapping = TextWrapping.Wrap,
         Foreground = subtle ? Res("SubtleTextBrush") : (Brush)Application.Current.Resources["TextFillColorPrimaryBrush"]
     };
 

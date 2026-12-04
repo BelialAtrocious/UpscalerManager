@@ -220,7 +220,7 @@ public static class StoreSetup
         records.RemoveAll(r => r.GameId == g.Id && r.EntryId == e.Id);
         Save(records);
         AppServices.RaiseEffectiveGpuChanged();
-        return new InstallResult { Success = !undone.Contains("FAILED"), Message = $"Undone: {string.Join(", ", undone.Where(u => u != "FAILED"))}." };
+        return new InstallResult { Success = !undone.Contains("FAILED"), Message = $"Undone: {string.Join(", ", undone.Where(u => u != L.T("FAILED")))}." };
     }
 
     private static async Task<List<string>> ReverseAsync(SetupRecord record, GameInfo g, StoreEntry e, IProgress<string>? progress, bool removeEntry)

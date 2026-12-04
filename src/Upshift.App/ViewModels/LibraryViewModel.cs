@@ -77,7 +77,7 @@ public sealed partial class LibraryViewModel : ObservableObject
     }
 
     [ObservableProperty]
-    private string searchPlaceholder = "Search games";
+    private string searchPlaceholder = L.T("Search games");
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasNoGames))]
@@ -157,7 +157,7 @@ public sealed partial class LibraryViewModel : ObservableObject
 
     /// <summary>The filter's label, naming what's out of date across the library: "DLSS + XeSS updates (7)".</summary>
     [ObservableProperty]
-    private string upscalerFilterLabel = "Upscaler updates";
+    private string upscalerFilterLabel = L.T("Upscaler updates");
 
     /// <summary>The filter's tooltip: each technology with the games that have an update for it.</summary>
     [ObservableProperty]
@@ -169,7 +169,7 @@ public sealed partial class LibraryViewModel : ObservableObject
         var families = withUpdates.SelectMany(c => c.UpscalerUpdateFamilies).Distinct()
             .OrderBy(f => f switch { "DLSS" => 0, "FSR" => 1, _ => 2 }).ToList();
         // Compact, so it fits the filter bar: "XeSS updates", "DLSS+XeSS updates"; the tooltip has the count and games.
-        UpscalerFilterLabel = withUpdates.Count == 0 ? "Upscaler updates" : $"{string.Join("+", families)} updates";
+        UpscalerFilterLabel = withUpdates.Count == 0 ? L.T("Upscaler updates") : L.F($"{string.Join("+", families)} updates");
         UpscalerFilterTip = withUpdates.Count == 0
             ? "No DLSS, FSR or XeSS file in your games has a newer version"
             : $"Upscaler update available in {(withUpdates.Count == 1 ? "1 game" : $"{withUpdates.Count} games")}:\n"
@@ -253,7 +253,7 @@ public sealed partial class LibraryViewModel : ObservableObject
         _all.Remove(card);
         Games.Remove(card);
         GameCount = Games.Count;
-        SearchPlaceholder = _all.Count == 1 ? "Search 1 game" : $"Search {_all.Count} games";
+        SearchPlaceholder = _all.Count == 1 ? L.F($"Search {1} game") : L.F($"Search {_all.Count} games");
         RefreshDlssNotice();
         RefreshUpscalerFilter();
         StatusText = $"{card.Name} is hidden. Settings > Hidden games brings it back.";
@@ -535,10 +535,9 @@ public sealed partial class LibraryViewModel : ObservableObject
             ProxyName = proxyName,
             // The upscaler dropdown starts on the suggestion, so the fresh OptiScaler.ini gets it too.
             // OptiScaler's log at its lightest level, for "According to OptiScaler's log" in the game's panel.
-            // Plus the default FSR 4 model from Settings, where this card and game can use it (a build without the setting
-            // leaves it out). Restored settings are applied after these, so a reinstall keeps the game's own choice.
+            // Restored settings are applied afterwards, so a reinstall keeps this game's model choice.
             IniSettings = SuggestedUpscalerSettings(card).Concat(OptiScalerLog.LogSettings(true))
-                .Concat(Fsr4Models.ForNewInstall(Fsr4Models.Parse(AppServices.Settings.Current.Fsr4ModelDefault), AppServices.Gpu, card.Info.Api)).ToList(),
+                .ToList(),
             SettingsFolder = restore?.SettingsFolder ?? SavedSettings.FolderFor(AppServices.DataDir, card.Name),
             RemoveLeftovers = restore?.RemoveLeftovers ?? false,
             RestoreSettingsFrom = restore?.RestoreFrom,
@@ -552,6 +551,16 @@ public sealed partial class LibraryViewModel : ObservableObject
         if (choiceId is null) return new();
         var choices = OptiScalerOptions.Upscalers(AppServices.Gpu, card.Info.Api, AppServices.Catalog.Fsr4, int8On: false);
         return choices.FirstOrDefault(c => c.Id == choiceId)?.Settings.ToList() ?? new();
+    }
+
+    /// <summary>Changes OptiScaler's settings (and/or a user-supplied file) for an installed game.</summary>
+    public Task<InstallResult?> ConfigureCommunityFsr4Async(GameCardViewModel card, Core.UserFiles.CommunityFsr4File? model)
+    {
+        var target = card.Info.TargetDir!;
+        var manifest = OptiScalerInstaller.ReadManifest(target) ?? throw new InvalidOperationException("OptiScaler isn't installed here.");
+        var plan = Core.UserFiles.CommunityFsr4.CreatePlan(card.Info, AppServices.EffectiveGpu, manifest,
+            IniFile.Load(Path.Combine(target, "OptiScaler.ini")), model, AppServices.DataDir);
+        return RunInstallAsync(card, plan, "Saving OptiScaler settings…");
     }
 
     /// <summary>Changes OptiScaler's settings (and/or a user-supplied file) for an installed game.</summary>
@@ -822,7 +831,7 @@ public sealed partial class LibraryViewModel : ObservableObject
         var selectedId = Selected?.Info.Id;
         _all.Clear();
         _all.AddRange(games.Where(g => !IsHidden(g.Id)).Select(g => new GameCardViewModel(g)));
-        SearchPlaceholder = _all.Count == 1 ? "Search 1 game" : $"Search {_all.Count} games";
+        SearchPlaceholder = _all.Count == 1 ? L.F($"Search {1} game") : L.F($"Search {_all.Count} games");
         ApplyFilter();
         Selected = selectedId is null ? null : _all.FirstOrDefault(g => g.Info.Id == selectedId);
         RefreshDlssNotice();

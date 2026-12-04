@@ -9,7 +9,7 @@ public static class NameMatch
     private static readonly string[] EditionSuffixes =
     {
         "game of the year edition", "goty edition", "definitive edition", "complete edition",
-        "enhanced edition", "deluxe edition", "standard edition", "remastered"
+        "enhanced edition", "deluxe edition", "standard edition", "remastered", "ultimate edition"
     };
 
     /// <summary>1 means identical after tidying (case, punctuation, "&amp;", edition suffixes); 0 means nothing alike.</summary>
@@ -21,6 +21,11 @@ public static class NameMatch
         if (a == b) return 1;
         return 1.0 - (double)Levenshtein(a, b) / Math.Max(a.Length, b.Length);
     }
+
+    /// <summary>Numbers identify sequels and years; fuzzy distance must never override them.</summary>
+    public static bool SameNumbers(string a, string b) =>
+        System.Text.RegularExpressions.Regex.Matches(Tidy(a), @"\d+").Select(m => m.Value)
+            .SequenceEqual(System.Text.RegularExpressions.Regex.Matches(Tidy(b), @"\d+").Select(m => m.Value));
 
     /// <summary>Lower case, no punctuation or accents, "&amp;" spelled out and edition suffixes removed.</summary>
     public static string Tidy(string s)

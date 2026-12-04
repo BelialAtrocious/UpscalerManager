@@ -59,12 +59,12 @@ public sealed class GameUpdatesView : CardPart
         var header = new Grid { ColumnSpacing = 12 };
         header.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         header.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        header.Children.Add(new TextBlock { Text = "Updates for this game", FontWeight = FontWeights.SemiBold, FontSize = 15, VerticalAlignment = VerticalAlignment.Center });
+        header.Children.Add(new TextBlock { Text = L.T("Updates for this game"), FontWeight = FontWeights.SemiBold, FontSize = 15, VerticalAlignment = VerticalAlignment.Center });
         var families = OrderFor(vendor).Where(f => updatable.Any(i => i.Family == f)).ToList();
         if (families.Count > 1 || updatable.Count > 1)
         {
-            var all = new Button { Content = "Update all", Style = (Style)Application.Current.Resources["AccentButtonStyle"] };
-            Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(all, "Update all for this game");
+            var all = new Button { Content = L.T("Update all"), Style = (Style)Application.Current.Resources["AccentButtonStyle"] };
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(all, L.T("Update all for this game"));
             all.Click += async (_, _) => await Run(card, updatable.Select(i => i.RelativePath).ToList(), "The files weren't updated", buttons);
             Grid.SetColumn(all, 1);
             header.Children.Add(all);
@@ -108,7 +108,7 @@ public sealed class GameUpdatesView : CardPart
             Padding = new Thickness(16, 14, 16, 16), CornerRadius = new CornerRadius(8), BorderThickness = new Thickness(1),
             Background = Res("CardSurfaceBrush"), BorderBrush = Res("HairlineBrush"), Child = body
         };
-        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(border, "Updates for this game");
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(border, L.T("Updates for this game"));
         Content = border;
     }
 
@@ -121,7 +121,7 @@ public sealed class GameUpdatesView : CardPart
     }
 
     private static TextBlock Small(string text) =>
-        new() { Text = text, FontSize = 12, TextWrapping = TextWrapping.Wrap, Foreground = Res("SubtleTextBrush") };
+        new() { Text = L.T(text), FontSize = 12, TextWrapping = TextWrapping.Wrap, Foreground = Res("SubtleTextBrush") };
 
     private static Brush Res(string key) => (Brush)Application.Current.Resources[key];
 }

@@ -13,7 +13,7 @@ public static class AppLocations
     /// The Velopack package id. It decides the install folder (%LocalAppData%\&lt;id&gt;), so it must never be "Upshift".
     /// The release workflow (.github/workflows/release.yml) passes the same id to vpk.
     /// </summary>
-    public const string PackageId = "Upshift.App";
+    public const string PackageId = AppIdentity.PackageId;
 
     /// <summary>
     /// The folder Upshift.exe runs from. Uses the process path rather than AppContext.BaseDirectory, which points at

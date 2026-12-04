@@ -19,6 +19,8 @@ concurrency:
 
 jobs:
   release:
+    # Manual delivery fork: automatic publication and an application update feed require separate configuration.
+    if: ${{ false }}
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4

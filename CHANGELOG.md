@@ -2,6 +2,39 @@
 
 All notable changes to Upshift. Each release's section becomes its GitHub release notes, so the heading must be `## [x.y.z]` with the same version as `Directory.Build.props` (a date after it is fine).
 
+## [1.8.2-local.4] - 2026-12-04
+
+- Load imported Cyboman models through modern OptiScaler's independent `custom/Cyboman/ffx` provider. Keep the current OptiScaler binary and bundled FSR DLL unchanged; retain strict version checks for legacy in-place replacement.
+- Select the custom provider and its own version index together, keep the global SDK version selection independent, and restore the game's pre-activation settings when turned off.
+- Record and verify provider files through the existing installer, including rollback, legacy override migration, ordinary upscaler/HelixSR transitions, updates, undo, repair and uninstall.
+- Detect the installed loader by reading its file data; respect OptiDllPath and refuse unknown existing provider files and paths outside the game folder.
+- Preserve independently installed custom providers during uninstall. Continue requiring user-supplied, pinned community archives; no modified GPU binaries are downloaded or shipped.
+- Add a standalone provider design/source reference and isolated regressions with an optional existing official OptiScaler cache. Runtime rendering, image quality and performance remain untested.
+
+## [1.8.2-local.3] - 2026-12-04
+
+- Keep an imported community FSR model inventory visible after navigation and show a durable import confirmation.
+- Separate library import from per-game application with an explicit Apply/Restore action, status and the managed DLL's original version/path.
+- Explain that Cyboman variants appear in the running FSR version, not the standard model menu. Preserve the author's original DLL version requirement.
+- Apply DLL model settings together, reset the standard model to Auto, and avoid the AMD driver provider where supported; restore that preference with the stock DLL.
+- Exercise import of a user-supplied pinned archive and all four DLL variants on isolated nested game fixtures.
+
+## [1.8.2-local.2] - 2026-12-03
+
+- Brand the independent local fork as Upscaler Manager, with its own executable, icon, Velopack package identity, shortcuts and data directory.
+- Disable upstream application self-updates and automatic release publication; preserve upstream attribution and game record compatibility.
+- Add a repeatable installer build, customization export and a standalone guide for porting the local features onto major upstream releases.
+
+## [1.8.2-local.1] - 2026-12-03
+
+- Follow Windows light/dark appearance live, including code-built cards, chips and title-bar buttons.
+- Restore the last window position, size and maximized state; fit windows onto connected displays.
+- Detect dynamically loaded renderer APIs; correct Witcher 3 DX11/DX12 build selection, RDR2 DX12/Vulkan and Cyberpunk 2077 DX12.
+- Prefer Steam app identities for cover art, fix Cyberpunk 2077's base-game artwork and retry old automatic cover matches once.
+- Restore per-game Auto / FP8 / INT8 / INT8 RDNA 2 / INT8 Lite choices from Upshift 1.6. Remove the global FSR 4 model default.
+- Add user-imported Cyboman community FSR 4 Exact / Lossy / Lite Exact / Lite Lossy models, pinned archive hashes, per-game selection and original-file restoration.
+- Add Simplified Chinese UI resources and a System / English / Simplified Chinese language selector.
+
 ## [1.8.1] - 2026-12-02
 
 AMDNR on Radeon, and HelixSR 3.4.1 for more cards.
